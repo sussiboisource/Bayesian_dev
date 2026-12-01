@@ -1,0 +1,19 @@
+repeat 1/20: first good run at 7
+repeat 2/20: first good run at 1
+repeat 3/20: first good run at 12
+repeat 4/20: first good run at 15
+repeat 5/20: first good run at 13
+repeat 6/20: first good run at 17
+repeat 7/20: first good run at 6
+repeat 8/20: first good run at 9
+Traceback (most recent call last):
+  File "C:\Users\ASUS\Projects\Bayesian IPDO\backend\replay.py", line 136, in <module>
+    print("v1 per repeat:", v1)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ASUS\Projects\Bayesian IPDO\backend\replay.py", line 118, in main
+    opt.MIN_CHANCE_TO_PASS = 0.0
+              ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ASUS\Projects\Bayesian IPDO\backend\replay.py", line 106, in replay
+    nxt = opt.suggest(campaign, setup, min(batch, budget - len(picked)), seed=seed, cands=pool)
+       ^^^^^^^^^^^^^^^
+AssertionError: re-suggested a run already done

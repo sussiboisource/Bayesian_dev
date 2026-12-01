@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Step 6 · Narrow the region and finish</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Balsamiq+Sans:wght@400;700&amp;display=swap">
+<style>
+:root{color-scheme:light}
+body{margin:0;background:#ffffff}
+a{color:#1f4fa3}a:hover{color:#163a7a}
+</style>
+</helmet>
+<div style="min-height: 920px; display: flex; flex-direction: column; background: #ffffff; color: #222222; font-family: 'Atkinson Hyperlegible', system-ui, sans-serif;">
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 12px 40px; border-bottom: 1.5px solid #c9c9c9;">
+<span style="width: 34px; height: 34px; border: 2px solid #333333; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px;">AAP</span>
+<b style="font-family: 'Balsamiq Sans', sans-serif; font-size: 18px;">Bayesian Method Optimization</b>
+<span style="color: #555555; font-size: 15px;">Project: [project name]</span>
+<span style="flex-grow: 1;"></span>
+<span style="padding: 3px 10px; border: 1.5px dashed #777777; border-radius: 999px; color: #555555; font-size: 13px;">example values</span>
+</header>
+<nav aria-label="Journey steps" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 40px; border-bottom: 1.5px solid #c9c9c9; background: #fafafa;">
+<span style="color: #555555; font-size: 13px; font-weight: 700; letter-spacing: 0.04em;">BEFORE THE MODEL</span>
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="6">
+<sc-if value="{{s.divider}}" hint-placeholder-val="{{false}}"><span style="margin-left: 6px; padding-left: 12px; border-left: 2px solid #c9c9c9; color: #555555; font-size: 13px; font-weight: 700; letter-spacing: 0.04em;">BAYESIAN LOOP</span></sc-if>
+<a href="{{s.href}}" style="{{s.style}}"><span style="{{s.badge}}">{{s.mark}}</span>{{s.label}}</a>
+</sc-for>
+</nav>
+<main style="flex-grow: 1; width: 100%; max-width: 1200px; margin: 0 auto; padding: 24px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px;">
+<div>
+<h1 style="margin: 0; font-family: 'Balsamiq Sans', sans-serif; font-size: 30px;">Has it stopped improving?</h1>
+<p style="margin: 6px 0 0; color: #555555; font-size: 16px;">Track the best result per run, see how far the search area has shrunk, and finish with the recommended conditions.</p>
+</div>
+<details style="padding: 10px 16px; border: 1.5px solid #1f4fa3; border-radius: 8px; background: #f1f5fc; font-size: 15px;">
+<summary style="cursor: pointer; font-weight: 700; color: #1f4fa3;">In simple words: are we done, and what do we walk away with?</summary>
+<ul style="margin: 8px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px;">
+<li><b>Chart</b>: one bar per run. The black line is the best so far; when it goes flat, more runs are not helping.</li>
+<li><b>When to stop</b>: no real improvement in the last 3 runs, or the budget is used. Not ready? Run one more round.</li>
+<li><b>Narrowed search area</b>: grey is the range you allowed, blue is the smaller part where the good results are.</li>
+<li><b>Recommended conditions</b>: the best setting. Run it once in the lab to confirm, then hand off.</li>
+</ul>
+</details>
+<div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: stretch;">
+<section aria-label="Results per run" style="flex: 3 1 540px; min-width: 0; padding: 16px 20px; border: 1.5px solid #555555; border-radius: 8px; display: flex; flex-direction: column; gap: 8px;">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px;">
+<h2 style="flex-grow: 1; margin: 0; font-family: 'Balsamiq Sans', sans-serif; font-size: 22px;">Resolution per run</h2>
+<span style="font-size: 13px; color: #555555;">▬ best so far · <span style="color: #8a3505;">- - target 2.0</span></span>
+</div>
+<div style="position: relative; height: 150px; border-left: 1.5px solid #555555; border-bottom: 1.5px solid #555555;">
+<div style="position: absolute; left: 0; right: 0; bottom: 66.6%; border-top: 2px dashed #b54708;"></div>
+<div style="position: absolute; inset: 0; display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 6px; padding: 0 6px;">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="11">
+<div style="position: relative;">
+<div style="{{b.bar}}"></div>
+<div style="{{b.best}}"></div>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 6px; padding: 0 6px; font-size: 12px; color: #555555; text-align: center;">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="11"><span>{{b.n}}</span></sc-for>
+</div>
+<div style="display: flex; font-size: 13px; color: #555555;">
+<span style="flex: 5; border-top: 2px solid #9aa9c4; padding-top: 2px;">Starting runs</span>
+<span style="flex: 3; border-top: 2px solid #1f4fa3; padding-top: 2px; margin-left: 6px;">Round 1</span>
+<span style="flex: 3; border-top: 2px solid #1f4fa3; padding-top: 2px; margin-left: 6px;">Round 2</span>
+</div>
+</section>
+<section aria-label="When to stop" style="flex: 2 1 320px; min-width: 0; padding: 16px 20px; border: 1.5px solid #555555; border-radius: 8px; display: flex; flex-direction: column; gap: 10px;">
+<h2 style="margin: 0; font-family: 'Balsamiq Sans', sans-serif; font-size: 22px;">When to stop</h2>
+<div style="padding: 10px 12px; border: 1.5px solid #1f4fa3; border-radius: 6px; font-size: 15px;"><b style="color: #1f4fa3;">✓</b> No real improvement in the last 3 runs</div>
+<div style="padding: 10px 12px; border: 1.5px solid #999999; border-radius: 6px; font-size: 15px;">Runs used: <b>11</b> of [budget]</div>
+<div style="font-size: 16px; font-weight: 700; color: #1f4fa3;">Ready to stop</div>
+<a href="Step5b.dc.html" style="font-size: 15px;">Or run one more round</a>
+</section>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: stretch;">
+<section aria-label="Narrowed search area" style="flex: 3 1 540px; min-width: 0; padding: 16px 20px; border: 1.5px solid #555555; border-radius: 8px; display: flex; flex-direction: column; gap: 10px;">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px;">
+<h2 style="flex-grow: 1; margin: 0; font-family: 'Balsamiq Sans', sans-serif; font-size: 22px;">Narrowed search area</h2>
+<span style="font-size: 13px; color: #555555;">grey = searched · blue = where the good results are</span>
+</div>
+<sc-for list="{{ranges}}" as="g" hint-placeholder-count="3">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+<span style="width: 170px; font-size: 15px;">{{g.name}}</span>
+<div style="flex: 1 1 160px; position: relative; height: 16px; border: 1.5px solid #777777; border-radius: 999px; background: #f4f4f4;"><div style="{{g.bar}}"></div></div>
+<span style="width: 150px; font-size: 14px; color: #333333;">{{g.from}} → <b>{{g.to}}</b></span>
+</div>
+</sc-for>
+</section>
+<section aria-label="Recommended conditions" style="flex: 2 1 320px; min-width: 0; padding: 16px 20px; border: 2px solid #1f4fa3; border-radius: 8px; display: flex; flex-direction: column; gap: 8px;">
+<h2 style="margin: 0; font-family: 'Balsamiq Sans', sans-serif; font-size: 22px;">Recommended conditions</h2>
+<div style="font-family: 'Balsamiq Sans', sans-serif; font-size: 22px;">pH 3.9 · 41 °C · 23 min</div>
+<div style="font-size: 14px; color: #333333;">Predicted: resolution 2.6 ± 0.2 · run time 27 min · passes all limits</div>
+<button type="button" style="align-self: flex-start; min-height: 44px; padding: 0 16px; border: 1.5px solid #1f4fa3; border-radius: 6px; background: #ffffff; color: #1f4fa3; font: inherit; font-weight: 700;">Confirm in the lab</button>
+<div style="font-size: 13px; color: #555555;">Then: [classical design in the narrowed area → MODR, to confirm] → Stage 2 validation</div>
+</section>
+</div>
+</main>
+<footer style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 40px; border-top: 1.5px solid #c9c9c9;">
+<a href="Step5b.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1.5px solid #555555; border-radius: 6px; color: #222222; text-decoration: none;">← Back</a>
+<div style="display: flex; gap: 10px; flex-wrap: wrap;">
+<button type="button" style="min-height: 44px; padding: 0 16px; border: 1.5px solid #555555; border-radius: 6px; background: #ffffff; color: #222222; font: inherit;">Export report</button>
+<button type="button" style="min-height: 44px; padding: 0 20px; border: none; border-radius: 6px; background: #1f4fa3; color: #ffffff; font: inherit; font-weight: 700;">Hand off</button>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":920}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const CUR = 6;
+    const STEPS = [['Main.dc.html', 'Inputs & outputs'], ['Step2.dc.html', 'Safe limits'], ['Step3.dc.html', 'Starting runs'], ['Step4.dc.html', 'Results'], ['Step5.dc.html', 'Model & next run'], ['Step6.dc.html', 'Narrow & finish']];
+    const pill = 'display:flex;align-items:center;gap:8px;min-height:44px;box-sizing:border-box;padding:0 14px;border-radius:999px;text-decoration:none;font-size:15px;';
+    const dot = 'display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;font-size:13px;font-weight:700;';
+    const measured = [1.6, 1.2, 2.3, 1.9, 0.1, 2.5, 2.3, 1.8, 2.6, 2.5, 2.6];
+    let best = 0;
+    const bars = measured.map((v, i) => {
+      best = Math.max(best, v);
+      return {
+        n: String(i + 1),
+        bar: 'position:absolute;left:0;right:0;bottom:0;height:' + (v / 3) * 100 + '%;border-radius:3px 3px 0 0;background:' + (i < 5 ? '#9aa9c4' : '#1f4fa3') + ';',
+        best: 'position:absolute;left:-3px;right:-3px;bottom:' + (best / 3) * 100 + '%;border-top:3px solid #222222;'
+      };
+    });
+    const range = (name, lo, hi, a, b, dp, unit) => ({
+      name, from: lo.toFixed(dp) + '–' + hi.toFixed(dp) + unit, to: a.toFixed(dp) + '–' + b.toFixed(dp) + unit,
+      bar: 'position:absolute;top:0;bottom:0;border-radius:999px;background:#1f4fa3;left:' + ((a - lo) / (hi - lo)) * 100 + '%;width:' + ((b - a) / (hi - lo)) * 100 + '%;'
+    });
+    return {
+      steps: STEPS.map(([href, label], i) => {
+        const n = i + 1, cur = n === CUR, done = n < CUR;
+        return {
+          href, label, divider: n === 5, mark: done ? '✓' : String(n),
+          style: pill + (cur ? 'background:#1f4fa3;color:#ffffff;border:2px solid #1f4fa3;font-weight:700;' : done ? 'background:#ffffff;color:#1f4fa3;border:2px solid #1f4fa3;' : 'background:#ffffff;color:#333333;border:2px dashed #8a8a8a;'),
+          badge: dot + (cur ? 'background:#ffffff;color:#1f4fa3;' : done ? 'background:#1f4fa3;color:#ffffff;' : 'background:#e6e6e6;color:#333333;')
+        };
+      }),
+      bars,
+      ranges: [
+        range('pH', 3.0, 4.5, 3.7, 4.1, 1, ''),
+        range('Column temperature', 25, 45, 38, 44, 0, ' °C'),
+        range('Gradient time', 10, 30, 20, 26, 0, ' min')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

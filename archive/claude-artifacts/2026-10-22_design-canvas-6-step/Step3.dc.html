@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Step 3 · Starting runs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Balsamiq+Sans:wght@400;700&amp;display=swap">
+<style>
+:root{color-scheme:light}
+body{margin:0;background:#ffffff}
+a{color:#1f4fa3}a:hover{color:#163a7a}
+</style>
+</helmet>
+<div style="min-height: 920px; display: flex; flex-direction: column; background: #ffffff; color: #222222; font-family: 'Atkinson Hyperlegible', system-ui, sans-serif;">
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 12px 40px; border-bottom: 1.5px solid #c9c9c9;">
+<span style="width: 34px; height: 34px; border: 2px solid #333333; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px;">AAP</span>
+<b style="font-family: 'Balsamiq Sans', sans-serif; font-size: 18px;">Bayesian Method Optimization</b>
+<span style="color: #555555; font-size: 15px;">Project: [project name]</span>
+<span style="flex-grow: 1;"></span>
+<span style="padding: 3px 10px; border: 1.5px dashed #777777; border-radius: 999px; color: #555555; font-size: 13px;">example values</span>
+</header>
+<nav aria-label="Journey steps" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 40px; border-bottom: 1.5px solid #c9c9c9; background: #fafafa;">
+<span style="color: #555555; font-size: 13px; font-weight: 700; letter-spacing: 0.04em;">BEFORE THE MODEL</span>
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="6">
+<sc-if value="{{s.divider}}" hint-placeholder-val="{{false}}"><span style="margin-left: 6px; padding-left: 12px; border-left: 2px solid #c9c9c9; color: #555555; font-size: 13px; font-weight: 700; letter-spacing: 0.04em;">BAYESIAN LOOP</span></sc-if>
+<a href="{{s.href}}" style="{{s.style}}"><span style="{{s.badge}}">{{s.mark}}</span>{{s.label}}</a>
+</sc-for>
+</nav>
+<main style="flex-grow: 1; width: 100%; max-width: 1200px; margin: 0 auto; padding: 28px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px;">
+<div>
+<h1 style="margin: 0; font-family: 'Balsamiq Sans', sans-serif; font-size: 30px;">Choose the DOE for your first runs</h1>
+<p style="margin: 6px 0 0; color: #555555; font-size: 16px;">Answer three questions. The tool recommends a DOE (design of experiments); you can change it.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start;">
+<div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 22px;">
+<section aria-label="Three questions" style="padding: 18px 20px; border: 1.5px solid #555555; border-radius: 8px; display: flex; flex-direction: column; gap: 14px;">
+<h2 style="margin: 0; font-family: 'Balsamiq Sans', sans-serif; font-size: 22px;">Three questions</h2>
+<sc-for list="{{questions}}" as="q" hint-placeholder-count="3">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+<div style="flex: 1 1 220px; font-size: 16px;">{{q.text}}<div style="color: #555555; font-size: 13px;">{{q.hint}}</div></div>
+<div role="group" aria-label="{{q.text}}" style="display: flex;">
+<button type="button" onClick="{{q.setYes}}" aria-pressed="{{q.yes}}" style="{{q.yesStyle}}">Yes</button>
+<button type="button" onClick="{{q.setNo}}" aria-pressed="{{q.no}}" style="{{q.noStyle}}">No</button>
+</div>
+</div>
+</sc-for>
+</section>
+<section aria-label="DOE type" style="padding: 18px 20px; border: 1.5px solid #555555; border-radius: 8px; display: flex; flex-direction: column; gap: 10px;">
+<h2 style="margin: 0; font-family: 'Balsamiq Sans', sans-serif; font-size: 22px;">DOE type</h2>
+<sc-for list="{{designs}}" as="d" hint-placeholder-count="4">
+<button type="button" onClick="{{d.pick}}" aria-pressed="{{d.selected}}" style="{{d.style}}">
+<span style="{{d.radio}}"></span>
+<span style="flex-grow: 1; text-align: left;">{{d.name}}</span>
+<sc-if value="{{d.isRec}}" hint-placeholder-val="{{false}}"><span style="padding: 2px 8px; border-radius: 999px; background: #e3ebf8; color: #1f4fa3; font-size: 13px; font-weight: 700;">Recommended</span></sc-if>
+</button>
+</sc-for>
+<p style="margin: 4px 0 0; font-size: 15px; color: #333333;">{{why}}</p>
+<sc-if value="{{isImport}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px; border: 1.5px dashed #777777; border-radius: 6px; font-size: 15px;">
+<span style="flex: 1 1 200px;">Earlier runs: <b>empower_export.csv</b> · 3 runs found, all inside the safe range</span>
+<button type="button" style="min-height: 44px; padding: 0 14px; border: 1.5px solid #555555; border-radius: 6px; background: #ffffff; font: inherit;">Replace file</button>
+</div>
+</sc-if>
+</section>
+</div>
+<section aria-label="Run list" style="flex: 1 1 460px; min-width: 0; padding: 18px 20px; border: 1.5px solid #555555; border-radius: 8px; display: flex; flex-direction: column; gap: 12px;">
+<div style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;">
+<h2 style="flex-grow: 1; margin: 0; font-family: 'Balsamiq Sans', sans-serif; font-size: 22px;">Starting runs</h2>
+<label style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #555555;">Number of runs
+<input type="number" value="5" aria-describedby="runs-hint" style="width: 64px; min-height: 40px; box-sizing: border-box; padding: 0 8px; border: 1.5px solid #777777; border-radius: 6px; font: inherit; font-size: 16px; color: #222222;">
+</label>
+<span id="runs-hint" style="width: 100%; color: #555555; font-size: 13px;">suggested: 5 for 3 inputs · 7 for 4 inputs</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; color: #555555;">
+<span>Showing</span>
+<select value="ph" aria-label="Horizontal axis" style="min-height: 36px; padding: 0 6px; border: 1.5px solid #777777; border-radius: 6px; background: #ffffff; color: #222222; font: inherit;"><option value="ph">pH</option><option value="temp">Column temperature</option><option value="tg">Gradient time</option></select>
+<span>vs</span>
+<select value="temp" aria-label="Vertical axis" style="min-height: 36px; padding: 0 6px; border: 1.5px solid #777777; border-radius: 6px; background: #ffffff; color: #222222; font: inherit;"><option value="ph">pH</option><option value="temp">Column temperature</option><option value="tg">Gradient time</option></select>
+</div>
+<div style="display: flex; gap: 8px;">
+<div style="display: flex; flex-direction: column; justify-content: space-between; font-size: 13px; color: #555555; padding: 0 0 22px;"><span>high</span><span>low</span></div>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 6px;">
+<div style="padding: 12px; border: 2px solid #333333; border-radius: 4px; background: #fafafa;">
+<div style="position: relative; height: 190px;">
+<sc-if value="{{showBlocked}}" hint-placeholder-val="{{true}}">
+<div style="position: absolute; right: 0; top: 0; width: 20%; height: 25%; background: repeating-linear-gradient(45deg, #f2d4bf 0 6px, #fafafa 6px 12px); border-left: 1.5px dashed #b54708; border-bottom: 1.5px dashed #b54708;"></div>
+</sc-if>
+<sc-for list="{{runs}}" as="r" hint-placeholder-count="5">
+<span style="{{r.dot}}">{{r.n}}</span>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; justify-content: space-between; font-size: 13px; color: #555555;"><span>low</span><span>high</span></div>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: #555555;">
+<span>● new run</span><span>○ earlier run</span><span style="color: #b54708;">● in a blocked zone</span>
+</div>
+<div style="overflow-x: auto;">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px;">
+<thead>
+<tr style="text-align: left; color: #555555; font-size: 13px;">
+<th style="padding: 6px 8px; border-bottom: 1.5px solid #555555;">Run</th>
+<th style="padding: 6px 8px; border-bottom: 1.5px solid #555555;">pH</th>
+<th style="padding: 6px 8px; border-bottom: 1.5px solid #555555;">Temp (°C)</th>
+<th style="padding: 6px 8px; border-bottom: 1.5px solid #555555;">Gradient (min)</th>
+<th style="padding: 6px 8px; border-bottom: 1.5px solid #555555;">From</th>
+<th style="padding: 6px 8px; border-bottom: 1.5px solid #555555;">Rule check</th>
+</tr>
+</thead>
+<tbody>
+<sc-for list="{{runs}}" as="r" hint-placeholder-count="5">
+<tr>
+<td style="padding: 7px 8px; border-bottom: 1px solid #d0d0d0;">{{r.n}}</td>
+<td style="padding: 7px 8px; border-bottom: 1px solid #d0d0d0;">{{r.ph}}</td>
+<td style="padding: 7px 8px; border-bottom: 1px solid #d0d0d0;">{{r.t}}</td>
+<td style="padding: 7px 8px; border-bottom: 1px solid #d0d0d0;">{{r.tg}}</td>
+<td style="padding: 7px 8px; border-bottom: 1px solid #d0d0d0;">{{r.from}}</td>
+<td style="padding: 7px 8px; border-bottom: 1px solid #d0d0d0;"><span style="{{r.checkStyle}}">{{r.check}}</span></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<sc-if value="{{hasBlocked}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; padding: 10px 12px; border: 1.5px solid #b54708; border-radius: 6px; color: #8a3505; font-size: 15px;">A run falls in a blocked combination. Switch to Fast Flexible Filling, or edit the run.</p>
+</sc-if>
+<sc-if value="{{isFrac}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; color: #333333; font-size: 15px;">This DOE also gives an effects table at step 4.</p>
+</sc-if>
+</section>
+</div>
+</main>
+<footer style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 40px; border-top: 1.5px solid #c9c9c9;">
+<a href="Step2.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1.5px solid #555555; border-radius: 6px; color: #222222; text-decoration: none;">← Back</a>
+<a href="Step4.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 6px; background: #1f4fa3; color: #ffffff; font-weight: 700; text-decoration: none;">{{sendLabel}} →</a>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":920}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { q1: false, q2: true, q3: false, override: null };
+  }
+  renderVals() {
+    const CUR = 3;
+    const STEPS = [['Main.dc.html', 'Inputs & outputs'], ['Step2.dc.html', 'Safe limits'], ['Step3.dc.html', 'Starting runs'], ['Step4.dc.html', 'Results'], ['Step5.dc.html', 'Model & next run'], ['Step6.dc.html', 'Narrow & finish']];
+    const pill = 'display:flex;align-items:center;gap:8px;min-height:44px;box-sizing:border-box;padding:0 14px;border-radius:999px;text-decoration:none;font-size:15px;';
+    const dotB = 'display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;font-size:13px;font-weight:700;';
+    const st = this.state;
+
+    const DESIGNS = {
+      imp: { name: 'Import earlier runs + top-up', why: 'Uses your earlier runs and adds new ones only where there are gaps.',
+        runs: [[3.2, 30, 20, 'past'], [3.2, 35, 20, 'past'], [3.2, 40, 20, 'past'], [4.0, 27, 14, 'new'], [4.3, 38, 26, 'new']] },
+      fff: { name: 'Fast Flexible Filling', why: 'Spreads the runs evenly and stays out of blocked combinations.',
+        runs: [[3.1, 42, 22], [3.5, 30, 12], [3.8, 44, 28], [4.0, 26, 18], [4.4, 35, 25]] },
+      frac: { name: 'Half-fraction factorial + centre', why: 'Tests the corners plus the middle (4 + 1).',
+        runs: [[4.5, 25, 10], [3.0, 45, 10], [3.0, 25, 30], [4.5, 45, 30], [3.75, 35, 20]] },
+      lhs: { name: 'Latin hypercube', why: 'Spreads the runs evenly: every part of each range is tested once.',
+        runs: [[3.15, 39, 20], [3.45, 27, 28], [3.75, 35, 12], [4.05, 31, 24], [4.35, 43, 16]] }
+    };
+    const rec = st.q1 ? 'imp' : st.q2 ? 'fff' : st.q3 ? 'frac' : 'lhs';
+    const chosen = st.override || rec;
+
+    const seg = (on, left) => 'min-height:44px;min-width:64px;padding:0 14px;font:inherit;font-size:15px;cursor:pointer;border:1.5px solid #1f4fa3;' +
+      (left ? 'border-radius:6px 0 0 6px;' : 'border-radius:0 6px 6px 0;border-left:none;') +
+      (on ? 'background:#1f4fa3;color:#ffffff;font-weight:700;' : 'background:#ffffff;color:#1f4fa3;');
+    const q = (key, text, hint) => ({
+      text, hint, yes: st[key], no: !st[key],
+      yesStyle: seg(st[key], true), noStyle: seg(!st[key], false),
+      setYes: () => this.setState({ [key]: true, override: null }),
+      setNo: () => this.setState({ [key]: false, override: null })
+    });
+
+    let blockedCount = 0;
+    const runs = DESIGNS[chosen].runs.map(([ph, t, tg, src], i) => {
+      const past = src === 'past';
+      const blocked = st.q2 && ph > 4.2 && t > 40;
+      if (blocked) blockedCount++;
+      const left = ((ph - 3) / 1.5) * 100, top = ((45 - t) / 20) * 100;
+      return {
+        n: String(i + 1), ph: String(ph), t: String(t), tg: String(tg),
+        from: past ? 'Earlier' : 'New',
+        check: blocked ? '✕ blocked zone' : '✓ ok',
+        checkStyle: blocked ? 'color:#8a3505;font-weight:700;' : 'color:#1f4fa3;',
+        dot: 'position:absolute;left:' + left + '%;top:' + top + '%;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;box-sizing:border-box;' +
+          (blocked ? 'background:#b54708;color:#ffffff;border:2px solid #b54708;' : past ? 'background:#ffffff;color:#222222;border:2.5px solid #333333;' : 'background:#1f4fa3;color:#ffffff;border:2px solid #1f4fa3;')
+      };
+    });
+
+    return {
+      steps: STEPS.map(([href, label], i) => {
+        const n = i + 1, cur = n === CUR, done = n < CUR;
+        return {
+          href, label, divider: n === 5, mark: done ? '✓' : String(n),
+          style: pill + (cur ? 'background:#1f4fa3;color:#ffffff;border:2px solid #1f4fa3;font-weight:700;' : done ? 'background:#ffffff;color:#1f4fa3;border:2px solid #1f4fa3;' : 'background:#ffffff;color:#333333;border:2px dashed #8a8a8a;'),
+          badge: dotB + (cur ? 'background:#ffffff;color:#1f4fa3;' : done ? 'background:#1f4fa3;color:#ffffff;' : 'background:#e6e6e6;color:#333333;')
+        };
+      }),
+      questions: [
+        q('q1', 'Do you have earlier runs for this method?', 'e.g. scouting runs, earlier attempts'),
+        q('q2', 'Are there blocked combinations?', '1 rule set in step 2'),
+        q('q3', 'Do you want an effects table now?', 'which input matters most')
+      ],
+      designs: ['lhs', 'fff', 'frac', 'imp'].map((id) => {
+        const sel = id === chosen;
+        return {
+          name: DESIGNS[id].name, isRec: id === rec, selected: sel,
+          pick: () => this.setState({ override: id }),
+          style: 'display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 14px;border-radius:6px;font:inherit;font-size:16px;cursor:pointer;color:#222222;' +
+            (sel ? 'background:#f1f5fc;border:2px solid #1f4fa3;' : 'background:#ffffff;border:1.5px solid #999999;'),
+          radio: 'width:18px;height:18px;border-radius:50%;box-sizing:border-box;flex-shrink:0;' + (sel ? 'border:6px solid #1f4fa3;' : 'border:2px solid #777777;')
+        };
+      }),
+      why: DESIGNS[chosen].why,
+      isImport: chosen === 'imp',
+      isFrac: chosen === 'frac',
+      showBlocked: st.q2,
+      hasBlocked: blockedCount > 0,
+      runs,
+      sendLabel: chosen === 'imp' ? 'Send 2 new runs to Empower' : 'Send 5 runs to Empower'
+    };
+  }
+}
+</script>
+</body>
+</html>

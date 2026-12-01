@@ -1,0 +1,308 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Bayesian HPLC Wireframes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Balsamiq+Sans:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: a reading column of screens; each screen = a sketched app frame (left) + numbered notes (right), stacking on narrow screens.
+   Low-fidelity on purpose: greys only inside frames, one blue for annotations, amber for open questions. */
+:root{
+  --bg:#f2f2ef; --paper:#ffffff; --ink:#262624; --muted:#6c6c67; --line:#8f8f8a; --soft:#c9c9c3;
+  --fill:#e7e7e2; --fill2:#d5d5cf; --note:#2459c4; --note-bg:#e5edff; --tbd:#8a5300; --tbd-bg:#fff0d2;
+  --in:#1d6b46; --in-bg:#e2f4ea; --model:#5b34b8; --model-bg:#efe8ff;
+  --sketch:'Balsamiq Sans','Comic Neue','Segoe Print',cursive;
+  --text:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#171716; --paper:#212120; --ink:#ecece8; --muted:#a4a49e; --line:#7d7d78; --soft:#4a4a46;
+  --fill:#2d2d2b; --fill2:#3a3a37; --note:#86aaff; --note-bg:#1c2944; --tbd:#f1bb62; --tbd-bg:#3a2b10;
+  --in:#7fd4a6; --in-bg:#163626; --model:#b9a0ff; --model-bg:#2a2045; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#171716; --paper:#212120; --ink:#ecece8; --muted:#a4a49e; --line:#7d7d78; --soft:#4a4a46;
+  --fill:#2d2d2b; --fill2:#3a3a37; --note:#86aaff; --note-bg:#1c2944; --tbd:#f1bb62; --tbd-bg:#3a2b10;
+  --in:#7fd4a6; --in-bg:#163626; --model:#b9a0ff; --model-bg:#2a2045; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--text);font-size:15px;line-height:1.5}
+.wrap{max-width:1320px;margin:0 auto;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top h1{font-family:var(--sketch);font-size:clamp(26px,4vw,38px);margin:0 0 6px;text-wrap:balance}
+header.top p{margin:0 0 10px;max-width:70ch;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin:14px 0 6px;font-size:13.5px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;letter-spacing:.02em;white-space:nowrap}
+.t-in{background:var(--in-bg);color:var(--in)} .t-model{background:var(--model-bg);color:var(--model)}
+.t-dec{background:var(--note-bg);color:var(--note)} .t-out{background:var(--fill);color:var(--ink)}
+.t-tbd{background:var(--tbd-bg);color:var(--tbd)}
+nav.index{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 28px}
+nav.index a{font-size:13px;text-decoration:none;color:var(--ink);border:1.5px solid var(--soft);border-radius:999px;padding:3px 11px;background:var(--paper)}
+nav.index a:hover{border-color:var(--note);color:var(--note)}
+nav.index a:focus-visible,a:focus-visible{outline:2px solid var(--note);outline-offset:2px}
+section.screen{margin:0 0 48px;scroll-margin-top:16px}
+.shead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:4px}
+.shead .k{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.shead h2{font-family:var(--sketch);font-size:24px;margin:0;text-wrap:balance}
+.purpose{margin:0 0 12px;color:var(--muted);max-width:80ch}
+.pair{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+@media (min-width:1180px){.pair{grid-template-columns:minmax(0,1fr) 340px}}
+.scroll{overflow-x:auto;padding:12px 12px 4px 4px}
+.notes{background:var(--paper);border:1.5px solid var(--soft);border-radius:12px;padding:14px 16px;min-width:0}
+.notes h3{margin:0 0 8px;font-size:14px}
+.notes ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.notes li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;font-size:14px}
+.notes li .num{width:22px;height:22px;border-radius:50%;background:var(--note);color:var(--paper);font-weight:700;font-size:12px;display:grid;place-items:center;margin-top:1px}
+.notes li .tag{margin-right:4px}
+
+/* ---------- wireframe primitives (inside frames) ---------- */
+.frame{min-width:940px;background:var(--paper);border:2px solid var(--line);border-radius:12px;font-family:var(--sketch);font-size:13px;color:var(--ink);position:relative;overflow:visible}
+.ftop{display:flex;align-items:center;gap:14px;padding:10px 14px;border-bottom:2px solid var(--line);background:var(--fill)}
+.ftop .logo{width:22px;height:22px;border:2px solid var(--line);border-radius:6px}
+.ftop b{font-size:15px}
+.ftop .sp{flex:1}
+.ftop .av{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:11px}
+.fbody{display:grid;grid-template-columns:190px minmax(0,1fr);min-height:420px}
+.fbody.noside{grid-template-columns:minmax(0,1fr)}
+.fside{border-right:2px solid var(--line);padding:12px 10px;background:var(--fill)}
+.fside .ph{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:10px 4px 4px}
+.fside .ph:first-child{margin-top:0}
+.fside .st{display:flex;gap:7px;align-items:center;padding:4px 8px;border-radius:999px;margin-bottom:2px;font-size:12px}
+.fside .st i{font-style:normal;width:17px;height:17px;border:1.5px solid var(--line);border-radius:50%;display:grid;place-items:center;font-size:10px}
+.fside .st.on{background:var(--paper);border:1.5px solid var(--ink);font-weight:700}
+.fside .st.done i{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.fside .st.lock{color:var(--muted)}
+.fside .meter{margin:14px 6px 0;font-size:11px;color:var(--muted)}
+.fside .meter b{display:block;height:7px;border:1.5px solid var(--line);border-radius:6px;margin-top:4px;background:linear-gradient(90deg,var(--fill2) var(--w,40%),transparent var(--w,40%))}
+.fmain{padding:16px 18px;display:grid;gap:14px;align-content:start;min-width:0}
+.hd .k{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.hd .h{font-size:19px;font-weight:700}
+.hd .s{color:var(--muted);font-size:12px}
+.banner{border:1.5px dashed var(--line);border-radius:8px;padding:5px 10px;font-size:12px;color:var(--muted)}
+.how{border:1.5px solid var(--soft);border-radius:8px;padding:5px 10px;font-size:12px;color:var(--muted)}
+.card{position:relative;border:2px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:10px;min-width:0}
+.ct{font-weight:700;font-size:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cs{color:var(--muted);font-size:11.5px;margin-top:-6px}
+.co{position:absolute;top:-12px;right:-12px;width:24px;height:24px;border-radius:50%;background:var(--note);color:var(--paper);font-family:var(--text);font-weight:700;font-size:12.5px;display:grid;place-items:center;box-shadow:0 0 0 3px var(--paper);z-index:2}
+.co.l{right:auto;left:-12px}
+.g{display:grid;gap:10px 12px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))} .g3{grid-template-columns:repeat(3,minmax(0,1fr))} .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fld{display:grid;gap:3px;min-width:0}
+.fld .lbl{font-size:11px;color:var(--muted)}
+.fld .box{border:1.5px solid var(--line);border-radius:6px;padding:4px 8px;min-height:27px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.spread{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;border:2px solid var(--ink);border-radius:999px;padding:3px 14px;font-weight:700;font-size:12.5px;white-space:nowrap}
+.btn.pri{background:var(--ink);color:var(--paper)}
+.btn.dis{opacity:.4}
+.chip{display:inline-block;border:1.5px solid var(--line);border-radius:999px;padding:1px 9px;font-size:11.5px}
+.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.small{font-size:11.5px;color:var(--muted)}
+.tw{overflow:hidden;border:1.5px solid var(--soft);border-radius:8px}
+.frame table{border-collapse:collapse;width:100%;font-size:12px}
+.frame th{text-align:left;font-weight:700;color:var(--muted);border-bottom:1.5px solid var(--line);padding:5px 7px;background:var(--fill);white-space:nowrap}
+.frame td{border-bottom:1px solid var(--soft);padding:5px 7px;white-space:nowrap}
+.frame tr:last-child td{border-bottom:0}
+.in{display:inline-block;border:1.5px solid var(--line);border-radius:5px;padding:0 6px;min-width:44px}
+.sel::after{content:" ▾";color:var(--muted)}
+.ok{border:1.5px solid var(--ink);border-radius:999px;padding:0 7px;font-size:11px}
+.bad{border:1.5px dashed var(--ink);border-radius:999px;padding:0 7px;font-size:11px}
+.tbdw{border:1.5px solid var(--tbd);color:var(--tbd);border-radius:999px;padding:0 6px;font-size:10.5px;font-family:var(--text);font-weight:700}
+.alert{border:2px dashed var(--ink);border-radius:8px;padding:6px 10px;font-size:12px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kpi{border:2px solid var(--line);border-radius:10px;padding:8px 10px}
+.kpi .k{font-size:11px;color:var(--muted)} .kpi .v{font-size:18px;font-weight:700}
+.kpi .bar{height:7px;border:1.5px solid var(--line);border-radius:6px;margin-top:4px;background:linear-gradient(90deg,var(--fill2) 56%,transparent 56%)}
+.viz{border:1.5px solid var(--soft);border-radius:8px;background:var(--fill);display:block;width:100%;height:auto}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px}
+.overlay{position:absolute;inset:0;background:color-mix(in srgb,var(--ink) 35%,transparent);border-radius:10px;display:grid;place-items:center}
+.modal{width:620px;background:var(--paper);border:2px solid var(--ink);border-radius:12px;position:relative}
+.modal .mh{padding:10px 14px;border-bottom:2px solid var(--line);background:var(--fill)}
+.modal .mb{padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal .opt{border:2px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:6px}
+.modal .opt.on{border-color:var(--ink);border-width:3px}
+.modal .mf{padding:0 14px 14px;display:flex;justify-content:flex-end;gap:8px}
+.ghostui{opacity:.35}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+<div class="wrap">
+  <header class="top">
+    <h1>Bayesian HPLC Wireframes</h1>
+    <p>Low-fidelity layout of every screen in the Bayesian Method Optimization workflow. Boxes show what sits where and what the scientist sees; colours, fonts and final wording come later. Example values are illustrative.</p>
+    <div class="legend">
+      <span><span class="tag t-in">Input</span> the scientist types or picks it</span>
+      <span><span class="tag t-model">Model</span> the Bayesian model calculates it</span>
+      <span><span class="tag t-dec">Decision</span> the scientist chooses</span>
+      <span><span class="tag t-out">Output</span> shown for review or export</span>
+      <span><span class="tag t-tbd">TBD</span> depends on an open question</span>
+    </div>
+  </header>
+  <nav class="index" id="index" aria-label="Screens"></nav>
+  <main id="screens"></main>
+</div>
+<script>
+'use strict';
+/* ---------- small builders for sketch elements ---------- */
+const co=(n,l)=>`<span class="co${l?' l':''}">${n}</span>`;
+const fld=(label,val='',span)=>`<div class="fld"${span?` style="grid-column:span ${span}"`:''}><span class="lbl">${label}</span><span class="box">${val}</span></div>`;
+const sel=(label,val,span)=>fld(label,`<span class="sel">${val}</span>`,span);
+const btn=(t,cls='')=>`<span class="btn ${cls}">${t}</span>`;
+const tbdw=id=>`<span class="tbdw">TBD ${id}</span>`;
+const card=(title,inner,n,{sub,left}={})=>`<div class="card">${n?co(n,left):''}<div class="ct">${title}</div>${sub?`<div class="cs">${sub}</div>`:''}${inner}</div>`;
+const table=(cols,rows)=>`<div class="tw"><table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const inb=v=>`<span class="in">${v}</span>`;
+const selb=v=>`<span class="in sel">${v}</span>`;
+const hd=(k,h,s)=>`<div class="hd"><div class="k">${k}</div><div class="h">${h}</div><div class="s">${s}</div></div>`;
+const banner='<div class="banner">Prototype note · items marked <span class="tbdw">TBD</span> are open questions with an assumed default</div>';
+const how=t=>`<div class="how">ⓘ ${t} ▸</div>`;
+const nav=(back='← Back',fwd='Proceed →',hint)=>`<div class="spread">${btn(back)}<div class="row">${hint?`<span class="small">${hint}</span>`:''}${fwd?btn(fwd,'pri'):''}</div></div>`;
+
+const STEPS=[['Set up',[[1,'Method Context'],[2,'Goals & Criteria'],[3,'Parameter Space'],[4,'Starting Experiments']]],
+             ['Find the best',[[5,'Optimization Rounds'],[6,'Model Insights'],[7,'Confirm Optimum']]],
+             ['Map the safe zone',[[8,'Safe Zone (MODR)']]],['Finish',[[9,'Report']]]];
+function side(active,runs){
+  let h='';
+  for(const [ph,steps] of STEPS){h+=`<div class="ph">${ph}</div>`;for(const [n,name] of steps){
+    const cls=n===active?'on':n<active?'done':'lock';h+=`<div class="st ${cls}"><i>${n<active?'✓':n}</i>${name}</div>`}}
+  return `<div class="fside">${h}<div class="meter">Optimization runs ${runs||'0 / 36'}<b style="--w:${runs?'56%':'0%'}"></b></div></div>`;
+}
+function frame(active,main,{runs,overlay,noside}={}){
+  return `<div class="frame"><div class="ftop"><span class="logo"></span><b>Bayesian Method Optimization</b><span class="sp"></span><span>Projects</span><span>Help</span><span class="av">U</span></div>
+  <div class="fbody${noside?' noside':''}">${noside?'':side(active,runs)}<div class="fmain">${main}</div></div>${overlay||''}</div>`;
+}
+/* ---------- tiny sketch charts (SVG, theme colours via currentColor) ---------- */
+const svgOpen=(w,h)=>`<svg class="viz" viewBox="0 0 ${w} ${h}" role="img" style="color:var(--line)" aria-label="chart sketch">`;
+const lineSketch=()=>svgOpen(420,150)+`<line x1="30" y1="55" x2="400" y2="55" stroke="currentColor" stroke-dasharray="6 5"/><text x="400" y="48" text-anchor="end" font-size="11" fill="currentColor" font-family="sans-serif">target</text>
+ <polyline points="40,120 110,95 180,95 250,62 320,48 390,48" fill="none" stroke="var(--ink)" stroke-width="2.5"/>${[40,110,180,250,320,390].map((x,i)=>`<circle cx="${x}" cy="${[120,95,95,62,48,48][i]}" r="4.5" fill="var(--ink)"/>`).join('')}
+ <line x1="30" y1="135" x2="400" y2="135" stroke="currentColor"/></svg>`;
+const scatterSketch=()=>svgOpen(300,230)+`<line x1="30" y1="210" x2="285" y2="20" stroke="currentColor" stroke-dasharray="5 5"/>${[[60,190],[90,170],[110,160],[140,140],[150,120],[180,110],[200,92],[230,70],[250,55],[120,100]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i===9?7:5}" fill="${i===9?'none':'var(--ink)'}" stroke="var(--ink)" stroke-width="2"/>`).join('')}<line x1="30" y1="215" x2="290" y2="215" stroke="currentColor"/><line x1="30" y1="15" x2="30" y2="215" stroke="currentColor"/></svg>`;
+const dotsSketch=()=>svgOpen(300,210)+`<rect x="20" y="15" width="265" height="180" fill="none" stroke="currentColor"/>${[[40,40],[70,150],[100,90],[130,180],[160,60],[190,120],[220,30],[250,160],[275,100]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="var(--ink)"/>`).join('')}<rect x="146" y="98" width="12" height="12" fill="none" stroke="var(--ink)" stroke-width="2"/></svg>`;
+const heatSketch=(box)=>svgOpen(300,270)+`<defs><radialGradient id="hg${box?'b':'a'}" cx="45%" cy="55%" r="45%"><stop offset="0" stop-color="var(--ink)" stop-opacity=".75"/><stop offset="1" stop-color="var(--ink)" stop-opacity="0"/></radialGradient></defs>
+ <rect x="15" y="10" width="270" height="245" fill="url(#hg${box?'b':'a'})" stroke="currentColor"/>${[[60,40],[230,60],[200,200],[70,220],[150,140],[120,165]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/>`).join('')}
+ <path d="M135 150 l7 -14 l7 14 z" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>${box?`<rect x="100" y="110" width="85" height="80" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="8 5"/>`:''}</svg>`;
+const curve=()=>`<svg viewBox="0 0 120 30" width="110" height="28" style="color:var(--line)"><line x1="4" y1="26" x2="116" y2="26" stroke="currentColor"/><polyline points="4,25 40,25 80,6 116,6" fill="none" stroke="var(--ink)" stroke-width="2"/><line x1="62" y1="3" x2="62" y2="28" stroke="var(--ink)" stroke-dasharray="3 3"/></svg>`;
+const bars=rows=>`<div class="g" style="gap:7px">${rows.map(([n,w])=>`<div style="display:grid;grid-template-columns:150px 1fr;gap:8px;align-items:center"><span>${n}</span><span style="height:12px;border:1.5px solid var(--line);border-radius:6px;background:linear-gradient(90deg,var(--fill2) ${w}%,transparent ${w}%)"></span></div>`).join('')}</div>`;
+const isoSketch=`<svg viewBox="0 0 220 70" class="viz" style="color:var(--line)"><line x1="10" y1="18" x2="210" y2="18" stroke="currentColor" stroke-dasharray="5 4"/><path d="M10 60 H50 Q56 38 62 60 H100 Q106 40 112 60 H150 Q156 38 162 60 H210" fill="none" stroke="var(--ink)" stroke-width="2"/></svg>`;
+const graSketch=`<svg viewBox="0 0 220 70" class="viz" style="color:var(--line)"><path d="M10 50 L50 46 L210 12" fill="none" stroke="currentColor" stroke-dasharray="5 4"/><path d="M10 60 H70 Q76 46 82 60 H130 Q136 36 142 60 H210" fill="none" stroke="var(--ink)" stroke-width="2"/></svg>`;
+
+/* ---------- the screens ---------- */
+const P4=['%B start','Grad. (min)','Temp (°C)','pH'];
+const SCREENS=[
+{id:'projects',k:'Entry',title:'Projects',purpose:'Where a scientist starts a new optimization or resumes one in progress.',
+ html:frame(0,`
+  ${card('Bayesian Method Optimization',`<div class="small">HPLC method optimization through Bayesian-based selection of method parameters. Suggests the next experiments, confirms the best setting, then maps the safe operating region (MODR).</div><div>${btn('Start new project →','pri')}</div>`,1)}
+  ${card('Ongoing projects',table(['Project','Mode','Current step','Runs used',''],[['Drug X tablets · Related Substances','Gradient','5. Optimization Rounds','20 / 36',btn('Resume →')],['Drug Y · Assay','Isocratic','2. Goals & Criteria','0 / 30',btn('Resume →')]]),2)}
+  ${card('How the workflow runs',`<div class="g g4">${['1 · Set up: context, goals, parameters, starting runs','2 · Find the best ↺: rounds, insights, confirm','3 · Map the safe zone: edges, MODR, corners','4 · Finish: report'].map(t=>`<div class="box" style="border:1.5px dashed var(--line);border-radius:8px;padding:8px;font-size:12px">${t}</div>`).join('')}</div>`,3)}`,{noside:true}),
+ notes:[[1,'dec','Start a new project. Opens the chromatography mode pop-up.'],[2,'out','Each project shows where it stands: current step and runs used against the budget. Resume continues where it stopped (results can take days between rounds).'],[3,'out','A short reminder of the four phases.']]},
+
+{id:'mode',k:'Entry',title:'Chromatography mode pop-up',purpose:'The first choice in a new project. It decides which parameters are offered in step 3.',
+ html:frame(0,`<div class="ghostui">${card('Bayesian Method Optimization',`<div class="small">…</div>`)}${card('Ongoing projects','<div class="small">…</div>')}</div>`,{noside:true,overlay:`<div class="overlay"><div class="modal">${co(1)}<div class="mh"><div class="small">NEW PROJECT</div><b style="font-size:16px">Select chromatography mode</b></div>
+   <div class="mb"><div class="opt">${isoSketch}<b>Isocratic</b><span class="small">Constant mobile phase. Parameters: %B, temperature, pH…</span></div><div class="opt on">${graSketch}<b>Gradient</b><span class="small">Variable mobile phase. Parameters: starting %B, gradient time, temperature, pH…</span></div></div>
+   <div class="mf">${btn('Cancel')}${btn('Proceed →','pri')}</div></div></div>`}),
+ notes:[[1,'dec','Isocratic or gradient. The choice pre-fills the parameter list in step 3, so the scientist does not type it again.']]},
+
+{id:'s1',k:'Step 1 · Set up',title:'Method Context',purpose:'What method is being developed and what stays fixed. Nothing here is optimized; it makes runs comparable and lets the app track peaks.',
+ html:frame(1,`${hd('Step 1 of 9 · Set up','Method Context','What method is being developed, and what stays fixed.')}${banner}${how('How this step works')}
+  ${card('Product details',`<div class="g g4">${sel('Vertical *','OSD')}${sel('Product *','Drug X tablets')}${sel('Test name *','Related Substances')}${sel('Stage *','Optimization')}${sel('Instrumentation *','HPLC')}${fld('Strength','10 mg')}${fld('Goal *','Separate API from 4 impurities, Rs ≥ 2.0',2)}</div>`,1)}
+  ${card(`Fixed conditions ${tbdw('Q7')} ${tbdw('Q9')}`,`<div class="g g4">${fld('Column','C18, 150 × 4.6 mm, 3.5 µm')}${fld('Column ID','COL-0231')}${fld('Detection wavelength','230 nm')}${fld('Flow rate','1.0 mL/min')}${fld('Mobile phase A','20 mM buffer')}${fld('Mobile phase B','Acetonitrile')}${fld('Mobile-phase batch','MP-2026-0917')}</div>`,2,{sub:'Kept constant for every run'})}
+  ${card('Development sample & peak identification',`<div class="g g2">${sel(`Sample used ${tbdw('Q3')}`,'Spiked sample (API + impurities at 0.15 %)')}${sel(`How peaks are identified ${tbdw('Q4')}`,'Reference standards + DAD spectra')}</div>`,3)}
+  ${card(`Expected peaks ${tbdw('Q8')}`,table(['#','Peak name','Type','Critical pair with','Standard'],[[1,inb('Impurity A'),selb('Impurity'),selb('—'),selb('Yes')],[2,inb('API'),selb('API'),selb('—'),selb('Yes')],[3,inb('Impurity B'),selb('Impurity'),selb('Impurity C'),selb('Yes')],[4,inb('Impurity C'),selb('Impurity'),selb('Impurity B'),selb('Yes')]])+`<div>${btn('+ Add peak')}</div>`,4)}
+  ${nav()}`),
+ notes:[[1,'in','Product details. Dropdowns come from AAP product records; goal and strength are typed. * = required.'],[2,'in','Fixed conditions: recorded, not optimized. A change mid-project (new column, new batch) is flagged because it can cause drift.','Q7, Q9'],[3,'in','One sample for the whole project, and how peaks are identified.','Q3, Q4'],[4,'in','Expected peaks and critical pairs. Lets the app count peaks and track which is which when elution order changes. New peaks can be added as “Unknown”.','Q8']]},
+
+{id:'s2',k:'Step 2 · Set up',title:'Goals & Acceptance Criteria',purpose:'What a good method looks like. Must-pass limits feed the MODR; score settings steer the search.',
+ html:frame(2,`${hd('Step 2 of 9 · Set up','Goals & Acceptance Criteria','What a good method looks like.')}${banner}${how('How the score works')}
+  ${card(`Results and limits ${tbdw('Q13')}`,table(['Result','Role','Must-pass limit','Score 0 at','Score 1 at','Weight','Score curve'],[['Critical pair resolution',selb('Must pass'),'≥ '+inb('2.0'),inb('1.5'),inb('2.5'),inb('3'),curve()],['Tailing factor',selb('Must pass'),'≤ '+inb('1.5'),inb('1.8'),inb('1.0'),inb('1'),curve()],['Run time (min)',selb('Prefer'),'—',inb('25'),inb('8'),inb('1'),curve()],['Back pressure (bar)',selb('Safety limit'),'≤ '+inb('400'),'—','—','—','<span class="small">enforced, not scored</span>']]),1)}
+  <div class="split">
+   ${card('Try it: score of an example run',`<div class="g g4">${fld('Resolution','1.8')}${fld('Tailing','1.2')}${fld('Run time','16')}${fld('Pressure','300')}</div><div class="alert">Combined score 0.40 · fails: Critical pair resolution</div>`,2)}
+   ${card(`How results are combined ${tbdw('D2')}`,`<div class="row"><span class="chip on">One combined score</span><span class="chip">Trade-off view</span></div><div class="small">The optimizer maximizes the combined score.</div>`,3)}
+  </div>${nav()}`),
+ notes:[[1,'in','For each result: role (must pass / prefer / safety), limit, where the score is 0 and 1, and weight. Limits come from the method requirements, SOPs or pharmacopoeia.','Q13'],[1,'model','The little curve shows the scoring formula the model will maximize, so the scientist sees its effect immediately.'],[2,'model','Live example: type results and see the combined score and pass/fail. Helps scientists trust the scoring before any lab work.'],[3,'dec','One combined score (faster) or a trade-off view (shows compromises).','D2']]},
+
+{id:'s3',k:'Step 3 · Set up',title:'Parameter Space',purpose:'Which method settings the app may change, and how far. Pre-filled from the isocratic/gradient choice.',
+ html:frame(3,`${hd('Step 3 of 9 · Set up','Parameter Space','Which method settings the app may change, and how far.')}${banner}${how('How this step works')}
+  ${card(`Parameters ${tbdw('Q5')}`,table(['Optimize','Parameter','Lower','Upper','Step','Unit','Risk','Why chosen','Fixed at'],[['☑','Starting organic (%B)',inb('10'),inb('40'),inb('1'),'%',selb('High'),inb('Main driver of retention'),'optimized'],['☑','Gradient time',inb('5'),inb('30'),inb('1'),'min',selb('High'),inb('Peak spacing'),'optimized'],['☑','Column temperature',inb('25'),inb('45'),inb('1'),'°C',selb('Medium'),inb('Selectivity'),'optimized'],['☑','Buffer pH',inb('2.5'),inb('4.5'),inb('0.1'),'',selb('High'),inb('Ionisable analytes'),'optimized'],['☐','Flow rate',inb('0.8'),inb('1.5'),inb('0.1'),'mL/min',selb('Low'),inb(''),'1.1']])+`<div class="small">4 selected · 355,446 settable combinations</div>`,1)}
+  ${card('Rules & chemistry checks',`<div class="g g4">${sel('Buffer','Phosphate (pKa 2.15, 7.2)')}${fld('Analyte pKa values','4.1')}${fld('Column pH low','2.0')}${fld('Column pH high','8.0')}</div><div class="alert">pH vs buffer: phosphate buffers well only within ±1 of its pKa — pH 3.2–4.5 is outside that range.</div><div class="alert">Analyte pKa 4.1: retention can change sharply between pH 3.6 and 4.6.</div>`,2)}
+  ${nav()}`),
+ notes:[[1,'in','Tick the parameters to optimize; set range and step (the smallest change the lab can set). Risk and “why” record the risk assessment. Unticked parameters stay fixed.','Q5'],[2,'in','Buffer, analyte pKa values and column pH limits.'],[2,'model','The app checks the inputs and warns about chemistry traps (buffer range, pKa cliffs, column limits). These rules also block unsafe suggestions later.']]},
+
+{id:'s4',k:'Step 4 · Set up',title:'Starting Experiments',purpose:'What to run first, and how many runs the project may use.',
+ html:frame(4,`${hd('Step 4 of 9 · Set up','Starting Experiments','What to run first, and the run budget.')}${banner}${how('How the starting runs are chosen')}
+  ${card(`Design & budget ${tbdw('Q10')} ${tbdw('Q6')}`,`<div class="g g4">${sel('Starting design','Spread-out (Latin hypercube)')}${fld('Spread-out runs','9')}${fld(`Center repeats ${tbdw('Q11')}`,'3')}${fld('Total run budget','36')}${fld('Runs per round','3')}</div><div class="row">${btn('Generate starting runs','pri')}${btn('Export run list')}<span class="small">or: Import earlier results (CSV)</span></div>`,1)}
+  <div class="split">
+   ${card('Starting run list',table(['Run','Type',...P4],[[1,'Start',27,26,25,3.8],[2,'Start',14,24,26,3.5],[3,'Start',38,8,30,2.9],['…','…','…','…','…','…'],[10,'Center check',25,18,35,3.5]]),2)}
+   ${card('Coverage check',dotsSketch(),3)}
+  </div>${nav()}`),
+ notes:[[1,'in','Design, number of starting runs, center repeats, total budget and runs per round. Or import earlier results (e.g. a past DoE) with the same column and conditions.','Q6, Q10, Q11'],[2,'model','The app picks starting runs that cover the whole space evenly (Latin hypercube), snapped to step sizes and checked against the rules. Center repeats measure lab noise.'],[3,'out','Coverage check: the runs should fill the space with no big gaps.'],[2,'dec','Export the run list; the runs are set up in Empower and run in the lab.']]},
+
+{id:'s5',k:'Step 5 · Find the best',title:'Optimization Rounds',purpose:'The core loop: enter lab results, let the model learn, get the next batch. Shown in the “suggestions ready” state.',
+ html:frame(5,`${hd('Step 5 of 9 · Find the best','Optimization Rounds','Learn from the results, then choose the next runs.')}${banner}${how('What happens inside each round')}
+  <div style="position:relative"><div class="kpis"><div class="kpi"><div class="k">Optimization runs</div><div class="v">20 / 36</div><div class="bar"></div></div><div class="kpi"><div class="k">Rounds</div><div class="v">3</div></div><div class="kpi"><div class="k">Best combined score</div><div class="v">0.62</div></div><div class="kpi"><div class="k">Best run passing all limits</div><div class="v">Run 17</div></div></div>${co(1)}</div>
+  <div class="alert">Stop recommended: a run passes every limit and the last 2 analyses found almost nothing better.</div>
+  ${card('Runs by round',`<div class="row"><span class="chip">Starting runs</span><span class="chip">Round 1</span><span class="chip">Round 2</span><span class="chip on">Round 3</span></div>`+table(['Run',...P4,'Resolution','Tailing','Run time','Pressure','Score','Status','Check'],[[17,23,21,41,3.3,inb('2.23'),inb('1.00'),inb('17.8'),inb('304'),'0.62',selb('Done'),'<span class="ok">Pass</span>'],[18,30,10,42,3.9,inb('1.71'),inb('1.04'),inb('9.6'),inb('287'),'0.31',selb('Done'),'<span class="bad">Below limit</span>'],[19,12,29,26,3.0,'—','—','—',inb('418'),'—',selb('Failed'),'<span class="bad">Failed</span>'],[20,25,18,35,3.5,inb('1.66'),inb('1.12'),inb('15.8'),inb('333'),'0.27',selb('Done'),'<span class="bad">Below limit</span>']])+`<div class="row">${btn('Upload results (CSV)')}${btn('Export run list')}</div>`,2)}
+  ${card('Next suggestions',`<div class="row">${btn('Analyse results & suggest next runs','pri')}<span class="small">Batch: 3 + 1 center check</span></div>`+table(['#',...P4,'Predicted score','Predicted resolution','Chance of passing','Why suggested',''],[[1,inb(24),inb(20),inb(44),inb(3.2),'0.66 ± 0.08','2.31 ± 0.10','92 %','Looks best','×'],[2,inb(22),inb(23),inb(40),inb(3.1),'0.60 ± 0.10','2.20 ± 0.12','81 %','Looks best','×'],[3,inb(35),inb(12),inb(28),inb(2.7),'0.20 ± 0.25','1.62 ± 0.30','4 %','Exploring','×']])+`<div>${btn('Send to lab as Round 4','pri')}</div>`,3)}
+  <div class="split">${card('Progress',lineSketch(),4)}${card(`Drift check (center repeats) ${tbdw('Q11')}`,table(['Run','Round','Resolution'],[[10,0,'1.62'],[16,1,'1.65'],[20,3,'1.66']]),5)}</div>
+  ${nav()}`,{runs:'20 / 36'}),
+ notes:[[1,'out','Runs used against the budget, rounds done, best score and best passing run — the summary before the detail.'],[2,'in','Lab results for each run (entered or uploaded from the lab). Failed runs (e.g. overpressure) are marked; if what was run differs from the plan, the settings are corrected.'],[3,'model','The model scores every run, learns a prediction ± uncertainty for every untested setting and proposes the next batch, with the chance of passing and why each run was chosen (best guess or exploring).'],[3,'dec','The scientist can edit or drop any suggestion before sending the round to the lab.'],[4,'model','Progress chart of the best result per round, and the stop recommendation once a run passes and gains stop.'],[5,'model','Drift check: the repeated center point should stay flat; a shift is flagged.','Q11']]},
+
+{id:'s6',k:'Step 6 · Find the best',title:'Model Insights',purpose:'Can the model be trusted, and what has it learned? Looked at between rounds; nothing to fill in.',
+ html:frame(6,`${hd('Step 6 of 9 · Find the best','Model Insights','Can the model be trusted, and what has it learned?')}${banner}${how('How to read this page')}
+  <div class="split">${card('Predicted vs measured',`<div class="row"><span class="in sel">Combined score</span><span class="small">R² = 0.81 · good agreement</span></div>${scatterSketch()}<div class="small">Largest misses: run 14, run 17, run 10</div>`,1)}
+   ${card('Which parameters matter most',bars([['Gradient time',90],['Column temperature',78],['Buffer pH',76],['Starting %B',74]])+'<div class="small">Change in predicted score across each range</div>',2)}</div>
+  ${card('Maps',`<div style="display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;align-items:start">${heatSketch(false)}<div class="g">${sel('Horizontal axis','Starting %B')}${sel('Vertical axis','Buffer pH')}<div class="row"><span class="chip on">Predicted score</span><span class="chip">Uncertainty</span><span class="chip">Predicted resolution</span><span class="chip">Chance of passing</span></div><div class="small">Others held at the best run. Dots = runs, triangle = best run.</div></div></div>`,3)}
+  ${nav()}`,{runs:'20 / 36'}),
+ notes:[[1,'model','Trust check: each run is hidden and predicted from the others. Points near the diagonal mean the model has learned something real.'],[2,'model','Which parameters matter most: useful scientific insight and needed for the report.'],[3,'model','Maps of predicted score, uncertainty, resolution or chance of passing for any two parameters. The chance-of-passing map is the starting point for the MODR.'],[3,'dec','Changing a goal in step 2 re-scores every run without new experiments.']]},
+
+{id:'s7',k:'Step 7 · Find the best',title:'Confirm Optimum',purpose:'Does the best setting really work in the lab? Replicates prove it.',
+ html:frame(7,`${hd('Step 7 of 9 · Find the best','Confirm Optimum','Does the best setting really work in the lab?')}${banner}${how('How this step works')}
+  <div class="split">${card('Setting to confirm',table(['Parameter','Value'],[['Starting organic (%B)',inb(23)],['Gradient time (min)',inb(21)],['Column temperature (°C)',inb(41)],['Buffer pH',inb(3.3)]])+`<div class="row">${fld('Replicates','3')}${btn('Record replicate runs','pri')}${btn('Reset to best run')}</div>`,1)}
+   ${card('Predicted vs measured',table(['Result','Predicted','Measured mean','%RSD','Limit'],[['Critical pair resolution','2.20 ± 0.06','2.24','1.8','≥ 2.0'],['Tailing factor','1.02 ± 0.03','1.03','1.1','≤ 1.5'],['Run time','17.6 ± 0.2','17.8','0.4','prefer lower'],['Back pressure','301 ± 6','304','0.6','≤ 400']])+table(['Replicate','Resolution','Tailing','Check'],[[21,'2.21','1.02','<span class="ok">Pass</span>'],[22,'2.26','1.03','<span class="ok">Pass</span>'],[23,'2.25','1.04','<span class="ok">Pass</span>']])+'<div class="alert">Confirmed: every replicate passes. (If one fails → “Back to Optimization Rounds”.)</div>',2)}</div>
+  ${nav()}`,{runs:'20 / 36'}),
+ notes:[[1,'dec','The app proposes the best passing run; the scientist accepts or changes it and chooses the number of replicates.'],[1,'in','Replicate results from the lab.'],[2,'model','Prediction at this setting vs the measured mean, plus %RSD. If any replicate fails, the project returns to step 5 and the new results join the model.']]},
+
+{id:'s8a',k:'Step 8 · Map the safe zone',title:'Safe Zone — 8a Map the edges',purpose:'Extra runs placed where “pass” turns into “fail”, so the MODR edges are known, not guessed.',
+ html:frame(8,`${hd('Step 8 of 9 · Map the safe zone','Safe Zone (MODR)','How far can the settings drift and still pass?')}${banner}${how('Why this phase is needed')}
+  <div class="row"><span class="chip on">8a · Map the edges</span><span class="chip">8b · Draw MODR</span><span class="chip">8c · Verify corners</span></div>
+  ${card('8a · Map the edges',`<div class="row">${fld('Edge runs to add','6')}${btn('Suggest edge runs','pri')}${btn('Upload results')}</div>`+table(['Run',...P4,'Resolution','Tailing','Check'],[[24,19,21,41,3.4,inb('2.05'),inb('1.04'),'<span class="ok">Pass</span>'],[25,27,18,38,3.0,inb('1.96'),inb('1.01'),'<span class="bad">Below limit</span>'],[26,23,24,44,3.2,inb(''),inb(''),'Pending']])+'<div class="small">Chosen where the predicted chance of passing is closest to 50/50, spread apart.</div>',1)}
+  ${nav()}`,{runs:'23 / 36'}),
+ notes:[[1,'model','The model proposes a few runs near the edge of the good region (where it is least sure about pass/fail).'],[1,'in','Results of those edge runs from the lab.']]},
+
+{id:'s8b',k:'Step 8 · Map the safe zone',title:'Safe Zone — 8b Draw the MODR',purpose:'The main output: ranges in which every limit is met with the chosen probability.',
+ html:frame(8,`${hd('Step 8 of 9 · Map the safe zone','Safe Zone (MODR)','How far can the settings drift and still pass?')}
+  <div class="row"><span class="chip">8a · Map the edges</span><span class="chip on">8b · Draw MODR</span><span class="chip">8c · Verify corners</span></div>
+  ${card(`8b · Draw the MODR ${tbdw('Q1')}`,`<div class="row"><span class="small">Probability threshold: 95 %</span><span style="width:200px;height:8px;border:1.5px solid var(--line);border-radius:6px;background:linear-gradient(90deg,var(--fill2) 70%,transparent 70%)"></span>${btn('Calculate MODR','pri')}</div>
+   <div class="split">${table(['Parameter','Optimum','MODR low','MODR high','Width'],[['Starting %B',23,'<b>21</b>','<b>25</b>','13 %'],['Gradient time (min)',21,'<b>19</b>','<b>24</b>','20 %'],['Column temperature (°C)',41,'<b>38</b>','<b>44</b>','30 %'],['Buffer pH','3.3','<b>3.1</b>','<b>3.4</b>','15 %']])}<div class="g">${heatSketch(true)}<div class="small">Shade = chance of passing · dashed box = MODR · triangle = optimum</div></div></div>`,1)}
+  ${nav()}`,{runs:'29 / 36'}),
+ notes:[[1,'dec','The scientist sets the probability threshold (e.g. 95 %).','Q1'],[1,'model','The model finds the largest set of min–max ranges around the optimum where every limit is met with that probability, and shows it on the map.']]},
+
+{id:'s8c',k:'Step 8 · Map the safe zone',title:'Safe Zone — 8c Verify the corners',purpose:'Proof that the method still passes at the edges of the proposed MODR.',
+ html:frame(8,`${hd('Step 8 of 9 · Map the safe zone','Safe Zone (MODR)','How far can the settings drift and still pass?')}
+  <div class="row"><span class="chip">8a · Map the edges</span><span class="chip">8b · Draw MODR</span><span class="chip on">8c · Verify corners</span></div>
+  ${card(`8c · Verify the corners ${tbdw('Q2')}`,`<div class="row">${btn('Create corner runs','pri')}${btn('Upload results')}</div>`+table(['#',...P4,'Resolution','Tailing','Check'],[[1,23,21,38,3.1,inb('2.28'),inb('0.99'),'<span class="ok">Pass</span>'],[2,23,21,44,3.1,inb('2.13'),inb('1.01'),'<span class="ok">Pass</span>'],[3,23,21,38,3.4,inb('2.54'),inb('1.02'),'<span class="ok">Pass</span>'],[4,23,21,44,3.4,inb('2.51'),inb('1.06'),'<span class="ok">Pass</span>'],[5,21,19,38,3.1,inb('1.99'),inb('0.98'),'<span class="bad">Below limit</span>'],[6,25,24,44,3.4,inb('2.47'),inb('1.02'),'<span class="ok">Pass</span>']])+`<div class="alert">A corner failed — the MODR is too wide. ${btn('Tighten MODR and rebuild corners')}</div>`,1)}
+  ${nav()}`,{runs:'29 / 36'}),
+ notes:[[1,'model','The app creates corner runs for the two most influential parameters plus the all-low and all-high corners.','Q2'],[1,'in','Corner results from the lab.'],[1,'dec','If a corner fails, the scientist tightens the MODR (higher threshold) and re-verifies.']]},
+
+{id:'s9',k:'Step 9 · Finish',title:'Report',purpose:'Everything that goes on record, ready to export.',
+ html:frame(9,`${hd('Step 9 of 9 · Finish','Report','Everything that goes on record.')}
+  <div class="kpis"><div class="kpi"><div class="k">Runs used (total)</div><div class="v">35</div><div class="k">optimization 20 / 36</div></div><div class="kpi"><div class="k">Vs typical approach ${tbdw('Q12')}</div><div class="v">—</div></div><div class="kpi"><div class="k">Optimum confirmed</div><div class="v">Yes</div></div><div class="kpi"><div class="k">MODR</div><div class="v">Verified</div></div></div>
+  ${card('Final settings and operable region',table(['Parameter','Search range','Final setting','MODR'],[['Starting %B','10 – 40','<b>23</b>','21 – 25'],['Gradient time (min)','5 – 30','<b>21</b>','19 – 24'],['Column temperature (°C)','25 – 45','<b>41</b>','38 – 44'],['Buffer pH','2.5 – 4.5','<b>3.3</b>','3.1 – 3.4']]),1)}
+  <div class="split">${card('Method & acceptance criteria','<div class="small">Product, test, column, mobile phases, detection, sample, peak identification · limits per result</div>',2)}${card('Run log','<div class="small">Every run: round, type, settings, results, score, check</div>',3)}</div>
+  ${card('Open items carried in this report','<div class="small">Defaults used where answers are not known yet (TBD list)</div>',4)}
+  <div class="row">${btn('Export runs (CSV)','pri')}${btn('Export project (JSON)')}</div>
+  ${nav('← Back','')}`,{runs:'20 / 36'}),
+ notes:[[1,'out','The headline result: final method settings and the MODR next to the original search range.'],[2,'out','Method context and acceptance criteria, for the record.'],[3,'out','Full run log with what was actually run.'],[4,'out','Open questions and the defaults used, so reviewers see what is still assumed.','Q12']]}
+];
+
+const TAG={in:['t-in','Input'],model:['t-model','Model'],dec:['t-dec','Decision'],out:['t-out','Output']};
+document.getElementById('index').innerHTML=SCREENS.map(s=>`<a href="#${s.id}">${s.title}</a>`).join('');
+document.getElementById('screens').innerHTML=SCREENS.map(s=>`
+<section class="screen" id="${s.id}">
+  <div class="shead"><span class="k">${s.k}</span><h2>${s.title}</h2></div>
+  <p class="purpose">${s.purpose}</p>
+  <div class="pair">
+    <div class="scroll">${s.html}</div>
+    <aside class="notes"><h3>Notes</h3><ol>${s.notes.map(([n,t,txt,tb])=>`<li><span class="num">${n}</span><span><span class="tag ${TAG[t][0]}">${TAG[t][1]}</span>${txt}${tb?` <span class="tag t-tbd">TBD ${tb}</span>`:''}</span></li>`).join('')}</ol></aside>
+  </div>
+</section>`).join('');
+</script>
+
+
+</body></html>

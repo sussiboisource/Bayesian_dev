@@ -1,0 +1,320 @@
+<title>HPLC Method Development Flow</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<!-- made by Akshay Agrawal, intern at DRL -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one vertical run of phases, banded before / inside / after the Bayesian card; the optimization loop drawn as its own figure */
+:root{
+  --bg:#f5f7f9; --surface:#ffffff; --ink:#15202b; --muted:#5a6775; --line:#d8dee5;
+  --accent:#0d7684; --accent-soft:#e0f1f3;
+  --ok:#1b7a3d; --ok-soft:#e2f3e7; --part:#86650a; --part-soft:#f8efd2;
+  --gap:#b4500a; --gap-soft:#fcebdc; --out:#5f6873; --out-soft:#eceff2;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"Inter",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f141a; --surface:#161d25; --ink:#e5eaef; --muted:#9aa6b2; --line:#2b3540;
+  --accent:#4fc2d0; --accent-soft:#11323a;
+  --ok:#5fca8c; --ok-soft:#14301f; --part:#e1c15b; --part-soft:#352c0f;
+  --gap:#f2a24c; --gap-soft:#3b2814; --out:#a0a9b3; --out-soft:#232b33; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141a; --surface:#161d25; --ink:#e5eaef; --muted:#9aa6b2; --line:#2b3540;
+  --accent:#4fc2d0; --accent-soft:#11323a;
+  --ok:#5fca8c; --ok-soft:#14301f; --part:#e1c15b; --part-soft:#352c0f;
+  --gap:#f2a24c; --gap-soft:#3b2814; --out:#a0a9b3; --out-soft:#232b33; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px}
+.wrap{max-width:1080px;margin:0 auto;display:grid;gap:28px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:clamp(1.7rem,3.6vw,2.4rem);font-weight:700;letter-spacing:-.01em}
+h2{font-size:1.25rem;font-weight:600}
+h3{font-size:1.02rem;font-weight:600}
+p{margin:0}
+.muted{color:var(--muted)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+
+/* header */
+.head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:end}
+.head .lede{max-width:60ch;margin-top:10px;color:var(--muted)}
+.chrom{color:var(--muted)}
+.chrom svg{width:100%;height:auto;display:block}
+@media (max-width:760px){.head{grid-template-columns:1fr}}
+
+/* legend */
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:.86rem}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:.78rem;font-weight:600;letter-spacing:.02em;white-space:nowrap}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.in{color:var(--ok);background:var(--ok-soft)}
+.part{color:var(--part);background:var(--part-soft)}
+.miss{color:var(--gap);background:var(--gap-soft)}
+.out{color:var(--out);background:var(--out-soft)}
+
+/* bands + phases */
+.band{display:grid;gap:0}
+.band-label{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:0 0 10px}
+.band-label .tag{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.band.inside .band-label .tag{color:var(--accent)}
+.phases{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.band.inside .phases{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.phase{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,250px);gap:18px;padding:16px 18px;border-top:1px solid var(--line)}
+.phase:first-child{border-top:0}
+.num{font-family:var(--f-mono);font-size:1.5rem;font-weight:500;color:var(--muted);line-height:1}
+.band.inside .num{color:var(--accent)}
+.what{display:grid;gap:6px;min-width:0}
+.what p{max-width:68ch}
+.out-line{font-size:.88rem;color:var(--muted)}
+.out-line b{color:var(--ink);font-weight:600}
+.meta{display:grid;gap:8px;align-content:start;font-size:.86rem}
+.meta .time{font-family:var(--f-mono);color:var(--muted);font-size:.82rem}
+.meta .note{color:var(--muted)}
+@media (max-width:760px){.phase{grid-template-columns:40px minmax(0,1fr)}.meta{grid-column:2}}
+
+/* loop figure */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;display:grid;gap:14px}
+.scroll{overflow-x:auto}
+.scroll svg{display:block;min-width:720px;width:100%;height:auto}
+figure{margin:0;display:grid;gap:10px}
+figcaption{font-size:.88rem;color:var(--muted);max-width:80ch}
+
+/* gap table */
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-top:1px solid var(--line)}
+th{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500;border-top:0}
+td:first-child{font-weight:600;white-space:nowrap}
+.model-no{color:var(--ok);font-weight:600}
+.model-yes{color:var(--gap);font-weight:600}
+
+footer{font-size:.8rem;color:var(--muted);display:grid;gap:6px}
+footer a{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+
+<div class="wrap">
+
+  <header class="head">
+    <div>
+      <h1>From molecule to method</h1>
+      <p class="lede">How a scientist builds an HPLC impurity (related substances) method, step by step, and how much of it the Bayesian Method Optimization card covers today.</p>
+    </div>
+    <figure class="chrom">
+      <svg viewBox="0 0 420 130" role="img" aria-label="A chromatogram: Impurity A and the API come out close together, Rs 1.6, the critical pair; Impurity B and C are well apart.">
+        <line x1="10" y1="104" x2="410" y2="104" stroke="currentColor" stroke-width="1"/>
+        <path d="M10 104 L70 104 C80 104 82 58 88 58 C94 58 96 104 104 104 C110 104 112 20 118 20 C124 20 126 104 134 104 L220 104 C230 104 232 66 238 66 C244 66 246 104 254 104 L330 104 C338 104 340 74 346 74 C352 74 354 104 362 104 L410 104" fill="none" style="stroke:var(--accent)" stroke-width="2"/>
+        <text x="88" y="52" font-size="11" text-anchor="middle" fill="currentColor">Imp A</text>
+        <text x="118" y="14" font-size="11" text-anchor="middle" fill="currentColor">API</text>
+        <text x="238" y="60" font-size="11" text-anchor="middle" fill="currentColor">Imp B</text>
+        <text x="346" y="68" font-size="11" text-anchor="middle" fill="currentColor">Imp C</text>
+        <path d="M86 112 L86 117 L120 117 L120 112" fill="none" style="stroke:var(--gap)" stroke-width="1.5"/>
+        <text x="103" y="128" font-size="10.5" text-anchor="middle" style="fill:var(--gap)">critical pair · Rs 1.6</text>
+        <text x="410" y="120" font-size="10" text-anchor="end" fill="currentColor">time →</text>
+      </svg>
+    </figure>
+  </header>
+
+  <div class="legend" aria-label="Legend: how much of each phase the card covers">
+    <span class="muted">Card coverage:</span>
+    <span class="chip in">In the card</span>
+    <span class="chip part">Partly</span>
+    <span class="chip miss">Missing</span>
+    <span class="chip out">Outside the card (by design)</span>
+  </div>
+
+  <!-- BEFORE -->
+  <section class="band">
+    <div class="band-label"><span class="tag">Before the card</span><h2>Find the right neighbourhood</h2></div>
+    <div class="phases">
+      <article class="phase">
+        <div class="num">0</div>
+        <div class="what">
+          <h3>Define the target (ATP)</h3>
+          <p>Write down what "done" means before any run: separate the API from every impurity, every neighbouring pair Rs ≥ 2.0, see impurities down to 0.05 %, tailing ≤ 2.0, run as short as possible.</p>
+          <p class="out-line"><b>Output:</b> a one-page target every run is judged against.</p>
+        </div>
+        <div class="meta"><span class="chip part">Partly</span><span class="time">1–2 days</span><span class="note">Goal text on Product Details; limits on Inputs &amp; Outputs.</span></div>
+      </article>
+      <article class="phase">
+        <div class="num">1</div>
+        <div class="what">
+          <h3>Desk research</h3>
+          <p>Structures, pKa, logP, UV maxima and solubility of the API and impurities. Check the pharmacopoeia monograph, the API supplier's DMF method and published methods first.</p>
+          <p class="out-line"><b>Output:</b> a shortlist of columns, pH region and detection wavelength.</p>
+        </div>
+        <div class="meta"><span class="chip out">Outside</span><span class="time">~1 week</span><span class="note">The scientist's prework.</span></div>
+      </article>
+      <article class="phase">
+        <div class="num">2</div>
+        <div class="what">
+          <h3>Prepare the samples</h3>
+          <p>Each impurity standard alone, a spiked resolution mix (API + impurities at ~0.15 %), forced-degradation samples (acid, base, peroxide, heat, light; aim for 5–20 % breakdown), placebo and blank.</p>
+          <p class="out-line"><b>Output:</b> one fixed test mixture used for every run.</p>
+        </div>
+        <div class="meta"><span class="chip miss">Missing</span><span class="time">days to 2 weeks</span><span class="note">No field records which sample was injected.</span></div>
+      </article>
+      <article class="phase">
+        <div class="num">3</div>
+        <div class="what">
+          <h3>Scouting and screening</h3>
+          <p>First low vs high pH, to check the peaks are retained at all. Then 3–6 different columns × acetonitrile and methanol on a broad gradient (e.g. 5 → 95 % B). Often run overnight with column and solvent switching valves.</p>
+          <p class="out-line"><b>Output:</b> best column, pH region and organic solvent. About 20–30 runs.</p>
+        </div>
+        <div class="meta"><span class="chip out">Outside</span><span class="time">1–2 weeks</span><span class="note">Decided: no screening inside the card.</span></div>
+      </article>
+      <article class="phase">
+        <div class="num">4</div>
+        <div class="what">
+          <h3>Identify the peaks</h3>
+          <p>Name every peak in every run: inject each standard alone, match UV spectra on the PDA detector, use LC-MS for unknowns. Changing pH, column or solvent moves each chemical by a different amount, so peaks can swap order.</p>
+          <p class="out-line"><b>Output:</b> the critical pair is known, and the chosen conditions are proven.</p>
+        </div>
+        <div class="meta"><span class="chip miss">Missing</span><span class="time">alongside 3</span><span class="note">Nothing confirms peak names before Rs is read.</span></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- INSIDE -->
+  <section class="band inside">
+    <div class="band-label"><span class="tag">Inside the card</span><h2>Tune the method</h2></div>
+    <div class="phases">
+      <article class="phase">
+        <div class="num">5</div>
+        <div class="what">
+          <h3>Optimize</h3>
+          <p>Fine-tune 3–4 inputs (for example pH, column temperature, gradient time, column) until the target is met. Each run goes round the loop drawn below. A scientist gets through about 4–8 runs a day; by hand this phase takes 2–4 weeks.</p>
+          <p class="out-line"><b>Output:</b> the best run, plus every trial on record.</p>
+        </div>
+        <div class="meta"><span class="chip in">In the card</span><span class="time">2–4 weeks by hand</span><span class="note">Inputs &amp; Outputs → Safe Limits → Starting Design → Results → Model &amp; Next Runs.</span></div>
+      </article>
+      <article class="phase">
+        <div class="num">6</div>
+        <div class="what">
+          <h3>Lock the method and its daily checks</h3>
+          <p>Write the exact recipe. Set the system suitability test that runs before every future use: critical-pair Rs, tailing, and %RSD of 6 repeat standard injections.</p>
+          <p class="out-line"><b>Output:</b> the final method and its system suitability limits.</p>
+        </div>
+        <div class="meta"><span class="chip part">Partly</span><span class="time">a few days</span><span class="note">Confirmation runs on Narrow &amp; Finish; no system suitability limits set.</span></div>
+      </article>
+      <article class="phase">
+        <div class="num">7</div>
+        <div class="what">
+          <h3>Robustness / MODR</h3>
+          <p>Change each setting a little on purpose (pH ± 0.2, temperature ± 5 °C, flow ± 10 %, %B ± 2 %, 2–3 column lots) and confirm the method still passes. Map the safe region.</p>
+          <p class="out-line"><b>Output:</b> proof the method survives real-life wobble.</p>
+        </div>
+        <div class="meta"><span class="chip part">Partly</span><span class="time">1–2 weeks</span><span class="note">Narrowed ranges and "Hand off to MODR" only.</span></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- THE LOOP -->
+  <section class="panel" aria-labelledby="loop-h">
+    <h2 id="loop-h">One optimization run, and what the card does in it</h2>
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 960 330" role="img" aria-label="The run loop: make mobile phase, equilibrate, inject, integrate, name peaks, review chromatogram, record numbers, decide next runs, then back to the start. The Bayesian model does the last step. Run order, mobile phase, peak naming and chromatogram review have no screen yet.">
+          <defs>
+            <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker>
+          </defs>
+          <g style="color:var(--muted)">
+            <!-- gap bracket over 1-2 -->
+            <path d="M30 34 L30 26 L450 26 L450 34" fill="none" style="stroke:var(--gap)" stroke-width="1.5" stroke-dasharray="5 4"/>
+            <text x="240" y="18" font-size="12" text-anchor="middle" style="fill:var(--gap)" font-weight="600">MISSING · run order (group by column &amp; buffer) and mobile phase not recorded</text>
+
+            <!-- row 1 -->
+            <rect x="30" y="42" width="190" height="66" rx="8" style="fill:var(--surface);stroke:var(--gap)" stroke-width="1.5" stroke-dasharray="5 4"/>
+            <text x="125" y="70" font-size="13" text-anchor="middle" font-weight="600" style="fill:var(--ink)">1 Make mobile phase</text>
+            <text x="125" y="90" font-size="11.5" text-anchor="middle" fill="currentColor">new buffer per pH · 30–60 min</text>
+
+            <rect x="260" y="42" width="190" height="66" rx="8" style="fill:var(--surface);stroke:var(--gap)" stroke-width="1.5" stroke-dasharray="5 4"/>
+            <text x="355" y="70" font-size="13" text-anchor="middle" font-weight="600" style="fill:var(--ink)">2 Equilibrate column</text>
+            <text x="355" y="90" font-size="11.5" text-anchor="middle" fill="currentColor">15–30 min per change</text>
+
+            <rect x="490" y="42" width="190" height="66" rx="8" style="fill:var(--surface);stroke:var(--line)" stroke-width="1.5"/>
+            <text x="585" y="70" font-size="13" text-anchor="middle" font-weight="600" style="fill:var(--ink)">3 Inject</text>
+            <text x="585" y="90" font-size="11.5" text-anchor="middle" fill="currentColor">blank + spiked mix · Empower</text>
+
+            <rect x="720" y="42" width="190" height="66" rx="8" style="fill:var(--surface);stroke:var(--line)" stroke-width="1.5"/>
+            <text x="815" y="70" font-size="13" text-anchor="middle" font-weight="600" style="fill:var(--ink)">4 Integrate peaks</text>
+            <text x="815" y="90" font-size="11.5" text-anchor="middle" fill="currentColor">draw baselines · Empower</text>
+
+            <line x1="220" y1="75" x2="258" y2="75" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>
+            <line x1="450" y1="75" x2="488" y2="75" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>
+            <line x1="680" y1="75" x2="718" y2="75" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>
+            <line x1="815" y1="108" x2="815" y2="196" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>
+            <text x="825" y="157" font-size="11.5" fill="currentColor">raw chromatogram</text>
+
+            <!-- row 2 -->
+            <rect x="720" y="198" width="190" height="66" rx="8" style="fill:var(--gap-soft);stroke:var(--gap)" stroke-width="1.5" stroke-dasharray="5 4"/>
+            <text x="815" y="226" font-size="13" text-anchor="middle" font-weight="600" style="fill:var(--ink)">5 Name each peak</text>
+            <text x="815" y="246" font-size="11.5" text-anchor="middle" style="fill:var(--gap)" font-weight="600">MISSING · no screen</text>
+
+            <rect x="490" y="198" width="190" height="66" rx="8" style="fill:var(--gap-soft);stroke:var(--gap)" stroke-width="1.5" stroke-dasharray="5 4"/>
+            <text x="585" y="226" font-size="13" text-anchor="middle" font-weight="600" style="fill:var(--ink)">6 Review chromatogram</text>
+            <text x="585" y="246" font-size="11.5" text-anchor="middle" style="fill:var(--gap)" font-weight="600">MISSING · no picture</text>
+
+            <rect x="260" y="198" width="190" height="66" rx="8" style="fill:var(--ok-soft);stroke:var(--ok)" stroke-width="1.5"/>
+            <text x="355" y="226" font-size="13" text-anchor="middle" font-weight="600" style="fill:var(--ink)">7 Record the numbers</text>
+            <text x="355" y="246" font-size="11.5" text-anchor="middle" style="fill:var(--ok)" font-weight="600">Results screen</text>
+
+            <rect x="30" y="198" width="190" height="66" rx="8" style="fill:var(--accent);stroke:var(--accent)" stroke-width="1.5"/>
+            <text x="125" y="226" font-size="13" text-anchor="middle" font-weight="600" style="fill:var(--surface)">8 Decide next runs</text>
+            <text x="125" y="246" font-size="11.5" text-anchor="middle" style="fill:var(--surface)">Bayesian model (GP)</text>
+
+            <line x1="720" y1="231" x2="682" y2="231" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>
+            <line x1="490" y1="231" x2="452" y2="231" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>
+            <line x1="260" y1="231" x2="222" y2="231" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>
+            <text x="471" y="290" font-size="11.5" text-anchor="middle" fill="currentColor">Rs, run time, tailing, pressure go into the model</text>
+            <path d="M355 264 L355 280 L125 280 L125 266" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3"/>
+
+            <line x1="125" y1="198" x2="125" y2="110" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>
+            <text x="135" y="157" font-size="11.5" fill="currentColor">suggested runs → next round</text>
+          </g>
+        </svg>
+      </div>
+      <figcaption>Steps 1–7 are the scientist's lab work; step 8 is the only step the model takes over. The four dashed boxes are the gaps raised in review. None of them stops the loop from working: they decide whether the numbers going into it can be trusted, and how much each round costs in the lab.</figcaption>
+    </figure>
+
+    <h3>How each gap would be closed</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Gap</th><th>Fix</th><th>Changes the model?</th></tr></thead>
+        <tbody>
+          <tr><td>Peak naming</td><td>v1: the scientist confirms the critical pair in each upload. Next: report the lowest Rs across all named pairs plus a peak count, so a hidden co-elution shows up. v2: read Empower's peak table and model each peak's retention time, then compute Rs from it.</td><td class="model-yes">Only at v2 (output definition)</td></tr>
+          <tr><td>Chromatogram view</td><td>A small chromatogram image or Empower link on every row of Results.</td><td class="model-no">No</td></tr>
+          <tr><td>Mobile phase</td><td>A "fixed conditions" block on Inputs &amp; Outputs (organic solvent, buffer and strength, start/end %B, flow, wavelength). Anything the scientist wants varied becomes one of the 3–4 inputs.</td><td class="model-no">No, it is just another input</td></tr>
+          <tr><td>Run order</td><td>Sort each batch of suggested runs by column and buffer before Send to Empower, and add equilibration time to the sequence.</td><td class="model-no">No, it runs after the model</td></tr>
+          <tr><td>Sample used</td><td>A field on Product Details naming the test mixture (spiked or stressed), kept the same for every run.</td><td class="model-no">No</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- AFTER -->
+  <section class="band">
+    <div class="band-label"><span class="tag">After the card</span><h2>Prove it and hand it over</h2></div>
+    <div class="phases">
+      <article class="phase">
+        <div class="num">8</div>
+        <div class="what">
+          <h3>Validation (ICH Q2)</h3>
+          <p>A formal study under a GMP protocol: specificity (forced degradation, peak purity), LOD/LOQ, linearity, accuracy (spike recovery), precision (repeat, other day, other analyst), range, solution stability, robustness.</p>
+          <p class="out-line"><b>Output:</b> a validation report for regulators.</p>
+        </div>
+        <div class="meta"><span class="chip out">Outside</span><span class="time">2–4 weeks</span><span class="note">Development is non-GMP; validation is GMP.</span></div>
+      </article>
+      <article class="phase">
+        <div class="num">9</div>
+        <div class="what">
+          <h3>Transfer to QC</h3>
+          <p>The QC lab repeats key tests to show the same results, then uses the method on every batch and stability sample. Any later change goes through change control.</p>
+          <p class="out-line"><b>Output:</b> a routine release method.</p>
+        </div>
+        <div class="meta"><span class="chip out">Outside</span><span class="time">weeks</span><span class="note">End of the method's development life.</span></div>
+      </article>
+    </div>
+  </section>
+
+  <footer>
+    <p>Durations are typical and vary by lab and molecule. End to end: about 2–4 months.</p>
+    <p>Process drawn from: Snyder's five-step framework (<a href="https://www.youtube.com/watch?v=n8JrJJndE1c">HPLC for Practicing Scientists, EP-26</a>), Waters' systematic screening protocol (<a href="https://www.youtube.com/watch?v=dFIUNX16-bM">Critical Parameters during HPLC Method Development</a>), Thermo's method-development overview (<a href="https://www.youtube.com/watch?v=NTT3PoJOLMg">HPLC Method Development Step by Step</a>), ICH Q1A(R2) forced degradation (<a href="https://www.youtube.com/watch?v=6F2sS_CBfmM">ResolveMass</a>), ICH Q2 and Q14.</p>
+  </footer>
+</div>

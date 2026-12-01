@@ -1,0 +1,1383 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Bayesian Method Optimization</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --violet:#6900ef; --purple:#4c48f7; --deep:#2d2a91; --bg:#e1e3ff; --ink:#212529; --muted:#6c757d;
+  --line:#e3e4ef; --soft:#f6f5ff; --ok:#15803d; --okbg:#e7f6ec; --warn:#a15c00; --warnbg:#fff4e2;
+  --bad:#c42b2b; --badbg:#fdeaea; --info:#3f3bd1; --infobg:#eeedff;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+html{color-scheme:light}
+body{font-family:'Open Sans',system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45}
+button:focus-visible,.tab:focus-visible,a:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
+button,input,select,textarea{font:inherit}
+nav.top{position:fixed;inset:0 0 auto 0;height:calc(56px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)!important;background:linear-gradient(90deg,#4c48f7 -69%,#3200d8 153%);color:#fff;display:flex;align-items:center;justify-content:space-between;padding-left:max(22px,env(safe-area-inset-left,0px));padding-right:max(22px,env(safe-area-inset-right,0px));z-index:20}
+.brand{display:flex;align-items:center;gap:12px}
+.brand .mark{width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-weight:700}
+.brand .title{font-weight:600;font-size:19px;padding-left:12px;border-left:3px solid #fff}
+.brand .tag{font-size:11px;font-weight:600;background:rgba(255,255,255,.2);padding:2px 9px;border-radius:999px}
+.navlinks{display:flex;align-items:center;gap:20px;font-weight:600}
+.navlinks a{color:#fff;text-decoration:none;cursor:pointer;display:flex;align-items:center;gap:6px}
+.avatar{background:#dfd9ff;color:#6900ef;font-weight:700;padding:3px 7px;border-radius:30%}
+aside{position:fixed;top:calc(56px + env(safe-area-inset-top,0px));bottom:calc(32px + env(safe-area-inset-bottom,0px));left:0;width:248px;padding-left:max(10px,env(safe-area-inset-left,0px))!important;background:linear-gradient(177deg,#2d2a91 -.51%,#4c48f7 240.59%);padding:18px 10px 24px;overflow:auto;z-index:5}
+.phase{color:#c9c7ff;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:14px 12px 6px}
+.phase:first-child{margin-top:0}
+.stepbtn{display:flex;gap:10px;align-items:center;width:100%;border:0;background:transparent;color:#fff;padding:8px 12px;border-radius:999px;font-weight:600;font-size:12.5px;cursor:pointer;text-align:left;margin-bottom:3px}
+.stepbtn:hover:not(:disabled){background:rgba(255,255,255,.1)}
+.stepbtn.active{background:#fff;color:var(--ink)}
+.stepbtn:disabled{opacity:.42;cursor:not-allowed}
+.stepbtn .num{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:rgba(255,255,255,.18)}
+.stepbtn.active .num{background:#ece9ff;color:var(--purple)}
+.stepbtn.done .num{background:#22c55e;color:#fff}
+.sidefoot{margin:18px 12px 0;color:#e5e4ff;font-size:12px}
+.meter{height:7px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:6px}
+.meter>i{display:block;height:100%;background:#fff;border-radius:9px}
+main{margin:calc(56px + env(safe-area-inset-top,0px)) 0 calc(32px + env(safe-area-inset-bottom,0px)) 248px;padding-block:22px 48px;padding-left:max(26px,env(safe-area-inset-left,0px));padding-right:max(26px,env(safe-area-inset-right,0px));min-width:0}
+main.full{margin-left:0;max-width:1100px;margin-right:auto;margin-left:auto}
+footer{position:fixed;inset:auto 0 0 0;height:calc(32px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px)!important;background:#f8f9fa;border-top:1px solid #dee2e6;display:flex;align-items:center;justify-content:space-between;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));font-size:12px;color:#495057;z-index:20}
+.pagehead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:14px}
+.pagehead h1{margin:0;font-size:22px;font-weight:600}
+.pagehead .sub{color:#4a4f6a;font-size:13px;margin-top:3px}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--purple)}
+.card{background:#fff;border-radius:16px;padding:18px 20px;margin-bottom:16px;min-width:0;overflow-x:auto}
+.card h3{margin:0 0 4px;font-size:16.5px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card .lead{color:#555b75;margin:0 0 14px;font-size:13px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spread{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 14px}
+.grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.span2{grid-column:span 2}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.req{color:var(--bad)}
+input,select,textarea{width:100%;padding:6px 9px;border:1px solid #d5d7e6;border-radius:8px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#bfbef5;box-shadow:0 0 0 3px #bfbef566}
+input:disabled,select:disabled{background:#f3f3f7;color:#6b6f82}
+input[type=checkbox],input[type=radio]{width:auto;accent-color:var(--purple)}
+input[type=range]{padding:0;accent-color:var(--purple)}
+input.num{width:84px}
+input.cell{padding:4px 6px;font-size:12.5px;min-width:58px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.3);color:#fff;font-weight:600;font-size:13px;cursor:pointer;background:linear-gradient(135deg,#6900efd9,#4c48f7d9);box-shadow:0 4px 14px #4c48f733;white-space:nowrap}
+.btn:hover:not(:disabled){background:linear-gradient(135deg,#6900ef,#4c48f7)}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn.ghost{background:#fff;color:var(--purple);border:1px solid #c9c6fb;box-shadow:none}
+.btn.ghost:hover:not(:disabled){background:var(--soft)}
+.btn.small{min-height:28px;padding:0 12px;font-size:12px}
+.btn.link{background:none;border:0;color:var(--purple);box-shadow:none;padding:0 4px;min-height:0}
+.xbtn{border:0;background:none;color:#a0a3b8;cursor:pointer;font-size:16px;line-height:1}
+.xbtn:hover{color:var(--bad)}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th{text-align:left;color:var(--muted);font-weight:600;font-size:12px;border-bottom:1px solid var(--line);padding:7px 8px;white-space:nowrap;background:#fbfbfe}
+table.t td{border-bottom:1px solid #f0f0f6;padding:6px 8px;vertical-align:middle}
+table.t tr.hl td{background:#f6f5ff}
+table.t td.r,table.t th.r{text-align:right}
+.tablewrap{overflow-x:auto}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.b-ok{background:var(--okbg);color:var(--ok)} .b-bad{background:var(--badbg);color:var(--bad)}
+.b-pend{background:#eef0f6;color:#555b75} .b-info{background:var(--infobg);color:var(--info)}
+.b-warn{background:var(--warnbg);color:var(--warn)}
+.tbd{display:inline-block;background:var(--warnbg);color:var(--warn);border:1px solid #f5d29d;border-radius:999px;font-size:10.5px;padding:0 7px;font-weight:700;cursor:help;vertical-align:middle;letter-spacing:.02em}
+.alert{border-radius:12px;padding:10px 14px;font-size:13px;margin:10px 0;display:flex;gap:10px;align-items:flex-start}
+.alert b{font-weight:600}
+.a-warn{background:var(--warnbg);color:#6b4100} .a-ok{background:var(--okbg);color:#0f5c2c}
+.a-info{background:var(--infobg);color:#2c2a8f} .a-bad{background:var(--badbg);color:#7a1d1d}
+.proto{background:#fff;border:1px dashed #b9b6f8;color:#3f3d8f;border-radius:12px;padding:8px 14px;font-size:12.5px;margin-bottom:14px}
+details.how{background:var(--soft);border-radius:12px;padding:0 14px;margin-bottom:16px}
+details.how summary{cursor:pointer;padding:10px 0;font-weight:600;color:var(--info);font-size:13px}
+details.how .body{padding:0 0 12px;color:#3c4160;font-size:13px}
+details.how .body p{margin:0 0 8px}
+details.how ol,details.how ul{margin:0 0 8px;padding-left:20px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border-radius:14px;padding:12px 16px}
+.kpi .k{font-size:11.5px;font-weight:600;color:var(--muted)}
+.kpi .v{font-size:20px;font-weight:600;margin-top:2px}
+.kpi .s{font-size:12px;color:var(--muted)}
+.kpi .bar{height:6px;background:#ecebfd;border-radius:6px;margin-top:6px;overflow:hidden}
+.kpi .bar i{display:block;height:100%;background:linear-gradient(90deg,#6900ef,#4c48f7)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab{border:1px solid #d9d8f7;background:#fff;color:#4a4f6a;border-radius:999px;padding:5px 14px;font-weight:600;font-size:12.5px;cursor:pointer}
+.tab.on{background:var(--purple);border-color:var(--purple);color:#fff}
+.footerbar{display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:12px}
+.hint{font-size:12px;color:var(--bad);font-weight:600}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.mono{font-variant-numeric:tabular-nums}
+.chart{width:100%;height:auto;display:block}
+.legend{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:6px}
+.ramp{height:10px;width:160px;border-radius:6px}
+.bars .barrow{display:grid;grid-template-columns:170px 1fr 54px;align-items:center;gap:10px;margin:7px 0;font-size:13px}
+.bars .track{height:12px;background:#f0effd;border-radius:7px;overflow:hidden}
+.bars .fill{height:100%;background:linear-gradient(90deg,#6900ef,#4c48f7);border-radius:7px}
+.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px}
+.phasebox{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.phasebox>div{background:var(--soft);border-radius:12px;padding:12px 14px}
+.phasebox h4{margin:0 0 6px;font-size:13.5px}
+.phasebox ul{margin:0;padding-left:18px;font-size:12.5px;color:#454a66}
+.empty{border:1px dashed #cfcdf5;border-radius:12px;padding:22px;text-align:center;color:var(--muted)}
+.hero{background:linear-gradient(120deg,#2d2a91,#4c48f7);color:#fff}
+.hero p{color:#e2e1ff;max-width:720px}
+.hero h1{margin:6px 0 8px;font-size:26px}
+.hero .eyebrow{color:#cfcdff}
+.modalback{position:fixed;inset:0;background:rgba(18,16,60,.45);display:grid;place-items:center;z-index:50;padding:20px}
+.modal{background:#fff;border-radius:18px;width:min(780px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(20,10,80,.35)}
+.modal .mh{background:linear-gradient(90deg,#6900ef,#4c48f7);color:#fff;padding:14px 20px;border-radius:18px 18px 0 0;display:flex;justify-content:space-between;align-items:flex-start}
+.modal .mh .eyebrow{color:#e0dcff}
+.modal .mh h2{margin:2px 0 0;font-size:19px}
+.modal .mb{padding:18px 20px}
+.modal .mf{padding:0 20px 18px;display:flex;justify-content:flex-end;gap:10px}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.choice>button{border:2px solid #e3e1fb;background:#fff;border-radius:14px;padding:14px;text-align:left;cursor:pointer}
+.choice>button.on{border-color:var(--purple);background:var(--soft)}
+.choice svg{width:100%;height:auto;background:#f1f0fb;border-radius:10px;margin-bottom:8px}
+.choice b{display:block;font-size:15px}
+.choice .s{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:4px}
+.choice p{margin:0;font-size:12.5px;color:#4b5068}
+dl.gloss{margin:0}
+dl.gloss dt{font-weight:600;margin-top:10px}
+dl.gloss dd{margin:2px 0 0;color:#454a66;font-size:13px}
+#toast{position:fixed;right:22px;bottom:46px;z-index:60;display:flex;flex-direction:column;gap:8px}
+#toast div{background:#1f1d4d;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:360px}
+.mini{display:block}
+.pillset{display:inline-flex;border:1px solid #d9d8f7;border-radius:999px;overflow:hidden}
+.pillset button{border:0;background:#fff;padding:5px 12px;font-weight:600;font-size:12.5px;color:#4a4f6a;cursor:pointer}
+.pillset button.on{background:var(--purple);color:#fff}
+canvas.heat{width:100%;max-width:420px;aspect-ratio:1/1;border-radius:10px;display:block;background:#f4f4fb}
+.mapwrap{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:900px){
+  body{padding-top:calc(56px + env(safe-area-inset-top,0px))}
+  aside{position:static;width:auto;display:flex;gap:4px;overflow-x:auto;padding-block:10px!important;padding-left:max(16px,env(safe-area-inset-left,0px))!important;padding-right:max(16px,env(safe-area-inset-right,0px))}
+  aside .phase,aside .sidefoot{display:none}
+  .stepbtn{width:auto;flex:none;margin:0}
+  main,main.full{margin:0 0 calc(32px + env(safe-area-inset-bottom,0px)) 0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .brand .tag{display:none} .brand .title{font-size:15px} .navlinks{gap:12px}
+  .grid,.grid.g3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .split,.mapwrap{grid-template-columns:minmax(0,1fr)}
+  .phasebox{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .choice{grid-template-columns:1fr}
+  footer span:last-child{display:none}
+}
+@media (max-width:520px){
+  .grid,.grid.g2,.grid.g3,.phasebox{grid-template-columns:minmax(0,1fr)}
+  .span2{grid-column:auto}
+  .bars .barrow{grid-template-columns:110px minmax(0,1fr) 44px}
+  .pagehead h1{font-size:19px}
+}
+@media print{nav.top,aside,footer,.noprint,details.how,.proto{display:none!important} main{margin:0!important;padding:0!important} body{background:#fff} .card{break-inside:avoid;border:1px solid #ddd}}
+</style>
+<nav class="top">
+  <div class="brand">
+    <div class="mark">B</div>
+    <div class="title">Bayesian Method Optimization</div>
+    <span class="tag">HPLC · Prototype</span>
+  </div>
+  <div class="navlinks">
+    <a data-act="goProjects">Projects</a>
+    <a data-act="help">Help</a>
+    <span class="avatar">U</span>
+  </div>
+</nav>
+<aside id="side"></aside>
+<main id="main"></main>
+<div id="modal"></div>
+<div id="toast"></div>
+<footer><span>Prototype · simulated lab · illustrative data only</span><span>Bayesian Method Optimization · v0.1</span></footer>
+
+<script>
+'use strict';
+/* =========================================================================
+   1. CONSTANTS
+   ========================================================================= */
+const STEPS = [
+  {n:1, name:'Method Context', phase:'Set up'},
+  {n:2, name:'Goals & Acceptance Criteria', phase:'Set up'},
+  {n:3, name:'Parameter Space', phase:'Set up'},
+  {n:4, name:'Starting Experiments', phase:'Set up'},
+  {n:5, name:'Optimization Rounds', phase:'Find the best'},
+  {n:6, name:'Model Insights', phase:'Find the best'},
+  {n:7, name:'Confirm Optimum', phase:'Find the best'},
+  {n:8, name:'Safe Zone (MODR)', phase:'Map the safe zone'},
+  {n:9, name:'Report', phase:'Finish'}
+];
+
+const OPEN = {
+  Q1:'What probability counts as "safe" for the MODR, and is it reported as min–max ranges?',
+  Q2:'Are verification runs at the MODR corners expected?',
+  Q3:'Which sample is injected during development?',
+  Q4:'How are peaks identified when conditions change (standards, DAD spectra, MS)?',
+  Q5:'Which parameters and ranges are typically tuned? Does the pH range need more than one buffer?',
+  Q6:'Runs per round and acceptable total run budget?',
+  Q7:'Is screening (column, organic type, buffer type) in scope?',
+  Q8:'How should unknown / new peaks be handled?',
+  Q9:'What happens if the column or mobile-phase batch changes mid-project?',
+  Q10:'Are the starting-run defaults acceptable (about 2 × parameters + 1, plus 2–3 center repeats)?',
+  Q11:'Is repeating the center point each round acceptable as a drift check?',
+  Q12:'What historical data gives the baseline for "runs used vs typical approach"?',
+  Q13:'What are the typical must-pass limits?',
+  D1:'Should the model predict each peak\'s retention time and width, or the results directly?',
+  D2:'One combined score or trade-off view as the default?'
+};
+
+const RESULTS = {
+  rs:  {name:'Critical pair resolution', unit:'',     dec:2},
+  tail:{name:'Tailing factor (worst peak)', unit:'',   dec:2},
+  rt:  {name:'Run time', unit:'min',                    dec:1},
+  p:   {name:'Back pressure', unit:'bar',               dec:0}
+};
+
+const PARAM_LIB = {
+  gradient:[
+    {key:'B0',  name:'Starting organic (%B)', unit:'%',      lo:10,  hi:40,  step:1,   on:true,  risk:'High',   why:'Main driver of retention'},
+    {key:'tG',  name:'Gradient time',         unit:'min',    lo:5,   hi:30,  step:1,   on:true,  risk:'High',   why:'Controls peak spacing and run time'},
+    {key:'T',   name:'Column temperature',    unit:'°C',     lo:25,  hi:45,  step:1,   on:true,  risk:'Medium', why:'Can change selectivity'},
+    {key:'pH',  name:'Buffer pH',             unit:'',       lo:2.5, hi:4.5, step:0.1, on:true,  risk:'High',   why:'Ionisable analytes'},
+    {key:'hold',name:'Initial isocratic hold',unit:'min',    lo:0,   hi:5,   step:0.5, on:false, risk:'Low',    why:''},
+    {key:'flow',name:'Flow rate',             unit:'mL/min', lo:0.8, hi:1.5, step:0.1, on:false, risk:'Low',    why:''},
+    {key:'conc',name:'Buffer concentration',  unit:'mM',     lo:10,  hi:50,  step:5,   on:false, risk:'Low',    why:''}
+  ],
+  isocratic:[
+    {key:'B',   name:'Organic (%B, constant)',unit:'%',      lo:25,  hi:60,  step:1,   on:true,  risk:'High',   why:'Main driver of retention'},
+    {key:'T',   name:'Column temperature',    unit:'°C',     lo:25,  hi:45,  step:1,   on:true,  risk:'Medium', why:'Can change selectivity'},
+    {key:'pH',  name:'Buffer pH',             unit:'',       lo:2.5, hi:4.5, step:0.1, on:true,  risk:'High',   why:'Ionisable analytes'},
+    {key:'flow',name:'Flow rate',             unit:'mL/min', lo:0.8, hi:1.5, step:0.1, on:false, risk:'Low',    why:''},
+    {key:'conc',name:'Buffer concentration',  unit:'mM',     lo:10,  hi:50,  step:5,   on:false, risk:'Low',    why:''}
+  ]
+};
+
+const BUFFERS = {
+  phosphate:{name:'Phosphate', pka:[2.15,7.2]},
+  formate:  {name:'Formate',   pka:[3.75]},
+  acetate:  {name:'Acetate',   pka:[4.76]},
+  trifluoroacetate:{name:'TFA (0.1 %)', pka:[0.5]}
+};
+
+/* =========================================================================
+   2. STATE
+   ========================================================================= */
+function makeState(){
+  return {
+    view:'projects', started:false, mode:null, step:1, maxStep:1, done:{},
+    seed:20261019,
+    ctx:{vertical:'OSD', product:'Drug X tablets', test:'Related Substances', stage:'Optimization', instrument:'HPLC',
+         strength:'10 mg', goal:'Separate the API from 4 known impurities with resolution ≥ 2.0 and run time ≤ 20 min',
+         column:'C18, 150 × 4.6 mm, 3.5 µm', columnId:'COL-0231', wavelength:'230 nm', flowFixed:'1.0 mL/min',
+         mpA:'20 mM buffer in water', mpB:'Acetonitrile', mpBatch:'MP-2026-0917',
+         sample:'Spiked sample (API + impurities at 0.15 %)', peakId:'Reference standards + DAD spectra'},
+    peaks:[
+      {name:'Impurity A', type:'Impurity', pair:'',           std:'Yes'},
+      {name:'API',        type:'API',      pair:'',           std:'Yes'},
+      {name:'Impurity B', type:'Impurity', pair:'Impurity C', std:'Yes'},
+      {name:'Impurity C', type:'Impurity', pair:'Impurity B', std:'Yes'},
+      {name:'Impurity D', type:'Degradant',pair:'',           std:'No'}
+    ],
+    goals:[
+      {key:'rs',   role:'must',   dir:'ge', limit:2.0, zero:1.5, one:2.5, w:3},
+      {key:'tail', role:'must',   dir:'le', limit:1.5, zero:1.8, one:1.0, w:1},
+      {key:'rt',   role:'prefer', dir:'le', limit:20,  zero:25,  one:8,   w:1},
+      {key:'p',    role:'safety', dir:'le', limit:400, zero:450, one:250, w:1}
+    ],
+    combine:'score',
+    example:{rs:1.8, tail:1.2, rt:16, p:300},
+    params:[],
+    rules:{buffer:'phosphate', analytePka:'4.1', colPhLo:2.0, colPhHi:8.0},
+    design:{method:'lhs', n:9, center:3, budget:36, perRound:3, generated:false},
+    runs:[], round:0, viewRound:0, sugg:null, hist:[],
+    ins:{resp:'score', mx:0, my:3, layer:'score'},
+    confirm:{x:null, reps:3, status:null},
+    modr:{tab:'8a', nEdge:6, thr:0.95, box:null, verify:[], verified:null, mx:0, my:3}
+  };
+}
+let S = makeState();
+let M = null;          // cached models (not saved)
+const after = [];      // post-render hooks (canvas drawing)
+
+/* =========================================================================
+   3. MATHS: random numbers, normal distribution, linear algebra
+   ========================================================================= */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(rng){let u=0,v=0;while(u===0)u=rng();while(v===0)v=rng();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function erf(x){const s=x<0?-1:1;x=Math.abs(x);const t=1/(1+0.3275911*x);const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y}
+const Phi = z => 0.5*(1+erf(z/Math.SQRT2));
+const phi = z => Math.exp(-0.5*z*z)/Math.sqrt(2*Math.PI);
+const clamp = (v,a,b) => Math.min(b,Math.max(a,v));
+const mean = a => a.reduce((s,v)=>s+v,0)/a.length;
+function variance(a){if(a.length<2)return 0;const m=mean(a);return a.reduce((s,v)=>s+(v-m)*(v-m),0)/(a.length-1)}
+
+function chol(A){
+  const n=A.length, L=[];
+  for(let i=0;i<n;i++) L.push(new Float64Array(n));
+  for(let i=0;i<n;i++){
+    for(let j=0;j<=i;j++){
+      let s=A[i][j];
+      for(let k=0;k<j;k++) s-=L[i][k]*L[j][k];
+      if(i===j){ if(s<=0) return null; L[i][i]=Math.sqrt(s); }
+      else L[i][j]=s/L[j][j];
+    }
+  }
+  return L;
+}
+function fwd(L,b){const n=b.length,x=new Float64Array(n);for(let i=0;i<n;i++){let s=b[i];for(let k=0;k<i;k++)s-=L[i][k]*x[k];x[i]=s/L[i][i]}return x}
+function bwd(L,b){const n=b.length,x=new Float64Array(n);for(let i=n-1;i>=0;i--){let s=b[i];for(let k=i+1;k<n;k++)s-=L[k][i]*x[k];x[i]=s/L[i][i]}return x}
+
+/* =========================================================================
+   4. GAUSSIAN PROCESS (the "Guesser")
+   - squared-exponential kernel with one length-scale per parameter (ARD)
+   - hyper-parameters chosen by a simple search on the marginal likelihood
+   ========================================================================= */
+function kern(a,b,il2,sf2){let s=0;for(let d=0;d<a.length;d++){const t=a[d]-b[d];s+=t*t*il2[d]}return sf2*Math.exp(-0.5*s)}
+
+function gpCore(X,y,ls,sf2,noise,mu0){
+  const n=X.length, il2=ls.map(l=>1/(l*l));
+  const K=[];
+  for(let i=0;i<n;i++){K.push(new Float64Array(n));for(let j=0;j<n;j++)K[i][j]=kern(X[i],X[j],il2,sf2)+(i===j?noise:0)}
+  let L=chol(K), jit=1e-8*sf2;
+  for(let t=0;t<6&&!L;t++){for(let i=0;i<n;i++)K[i][i]+=jit;jit*=10;L=chol(K)}
+  if(!L) return null;
+  const r=y.map(v=>v-mu0), alpha=bwd(L,fwd(L,r));
+  let nll=0; for(let i=0;i<n;i++) nll+=0.5*r[i]*alpha[i]+Math.log(L[i][i]);
+  return {X,y,ls,il2,sf2,noise,mean:mu0,L,alpha,nll,n};
+}
+
+function gpFit(X,y,noiseVar){
+  if(!X.length) return null;
+  const mu0=mean(y), sf2=Math.max(variance(y),1e-6), d=X[0].length;
+  const grid=[0.1,0.18,0.3,0.5,0.8,1.3,2.5,5];
+  const noiseOpts = noiseVar!=null ? [Math.max(noiseVar,1e-4*sf2)] : [0.005*sf2,0.02*sf2,0.08*sf2];
+  let best=null, ls=new Array(d).fill(0.4);
+  for(const nz of noiseOpts){
+    let cur=gpCore(X,y,ls,sf2,nz,mu0), curLs=ls.slice();
+    for(let pass=0;pass<2;pass++){
+      for(let j=0;j<d;j++){
+        for(const v of grid){
+          const t=curLs.slice(); t[j]=v;
+          const g=gpCore(X,y,t,sf2,nz,mu0);
+          if(g&&(!cur||g.nll<cur.nll)){cur=g;curLs=t}
+        }
+      }
+    }
+    if(cur&&(!best||cur.nll<best.nll)) best=cur;
+  }
+  return best;
+}
+
+function gpPred(g,u){
+  const k=new Float64Array(g.n); let mu=g.mean;
+  for(let i=0;i<g.n;i++){k[i]=kern(u,g.X[i],g.il2,g.sf2);mu+=k[i]*g.alpha[i]}
+  const v=fwd(g.L,k); let s=g.sf2; for(let i=0;i<g.n;i++) s-=v[i]*v[i];
+  s=Math.max(s,1e-12);
+  return {mu, sd:Math.sqrt(s), sdObs:Math.sqrt(s+g.noise)};
+}
+
+// leave-one-out predictions (closed form from the inverse covariance)
+function gpLOO(g){
+  const n=g.n, Linv=[];
+  for(let i=0;i<n;i++){const e=new Float64Array(n);e[i]=1;Linv.push(fwd(g.L,e))} // column i of L^-1
+  const out=[];
+  for(let i=0;i<n;i++){
+    let kii=0; for(let k=0;k<n;k++){const v=Linv[i][k];kii+=v*v}  // [K^-1]_ii = sum_k (L^-1)_{k,i}^2
+    out.push({obs:g.y[i], pred:g.y[i]-g.alpha[i]/kii, sd:Math.sqrt(1/kii)});
+  }
+  return out;
+}
+
+function EI(mu,sd,best,xi=0.01){if(sd<1e-9)return Math.max(mu-best-xi,0);const imp=mu-best-xi,z=imp/sd;return imp*Phi(z)+sd*phi(z)}
+
+/* =========================================================================
+   5. DOMAIN HELPERS: parameters, snapping, desirability score, pass checks
+   ========================================================================= */
+const act = () => S.params.filter(p=>p.on);
+const decimals = s => {const t=String(s);return t.includes('.')?t.split('.')[1].length:0};
+function snapVal(p,v){const n=Math.round((v-p.lo)/p.step);let x=p.lo+n*p.step;x=clamp(x,p.lo,p.hi);return +x.toFixed(decimals(p.step))}
+function toU(x){return act().map(p=>(x[p.key]-p.lo)/(p.hi-p.lo))}
+function fromU(u){const o={};act().forEach((p,i)=>{o[p.key]=snapVal(p,p.lo+clamp(u[i],0,1)*(p.hi-p.lo))});return o}
+const snapU = u => toU(fromU(u));
+const xKey = x => act().map(p=>x[p.key]).join('|');
+function fixedValue(p){return snapVal(p,(p.lo+p.hi)/2)}
+function xFull(x){const o={};S.params.forEach(p=>{o[p.key]=x[p.key]!=null?x[p.key]:fixedValue(p)});return o}
+const fmt = (v,d=2) => v==null||isNaN(v) ? '–' : (+v).toFixed(d);
+const fmtP = p => p.unit ? `${p.name} (${p.unit})` : p.name;
+const goal = key => S.goals.find(g=>g.key===key);
+
+// Soft desirability: straight line from "Score 0 at" to "Score 1 at", but instead of a hard 0 it fades
+// smoothly towards 0 below 0.1. A hard 0 would make most early runs identical (all 0) and the model
+// could not learn which direction is better.
+function desir(g,v){
+  if(v==null||isNaN(v)) return 0;
+  const t=(v-g.zero)/(g.one-g.zero);
+  if(t>=1) return 1;
+  if(t>=0.1) return t;
+  return 0.1*Math.exp((t-0.1)/0.1);
+}
+function logScoreOf(y){
+  if(!y) return null;
+  let sw=0, s=0;
+  for(const g of S.goals){
+    if(g.role==='safety') continue;
+    s+=g.w*Math.log(Math.max(desir(g,y[g.key]),1e-9)); sw+=g.w;
+  }
+  return sw ? s/sw : null;
+}
+function scoreOf(y){const l=logScoreOf(y);return l==null?null:Math.exp(l)}
+// The model learns log(score) (smooth and additive); predictions are converted back to the 0–1 scale.
+function predScore(m,u){const p=gpPred(m.score,u),mu=Math.exp(p.mu);return {mu,sd:mu*p.sd,lmu:p.mu,lsd:p.sd}}
+function passCheck(y){
+  const fails=[];
+  if(!y) return {ok:false,fails:['no results']};
+  for(const g of S.goals){
+    if(g.role==='prefer') continue;
+    const v=y[g.key]; if(v==null||isNaN(v)){fails.push(RESULTS[g.key].name);continue}
+    const ok = g.dir==='ge' ? v>=g.limit : v<=g.limit;
+    if(!ok) fails.push(RESULTS[g.key].name);
+  }
+  return {ok:!fails.length, fails};
+}
+const optRuns = () => S.runs.filter(r=>typeof r.round==='number').length;   // runs that count against the optimization budget
+const pLimit = () => {const g=goal('p');return g?g.limit:400};
+
+function ruleOK(x){
+  const f=xFull(x);
+  if(f.pH!=null && (f.pH<S.rules.colPhLo || f.pH>S.rules.colPhHi)) return false;
+  if(f.B0!=null && f.B0>=95) return false;          // final %B (95) must exceed starting %B
+  return true;
+}
+
+/* =========================================================================
+   6. SIMULATED LAB (a "virtual HPLC" with a hidden optimum — stands in for real runs)
+   ========================================================================= */
+function labTruth(xf){
+  const B0 = xf.B0!=null ? xf.B0 : (xf.B!=null ? xf.B-15 : 25);
+  const tG = xf.tG!=null ? xf.tG : 20;
+  const T = xf.T!=null ? xf.T : 35, pH = xf.pH!=null ? xf.pH : 3.5;
+  const flow = xf.flow!=null ? xf.flow : 1.0, hold = xf.hold!=null ? xf.hold : 0, conc = xf.conc!=null ? xf.conc : 20;
+  const g1=Math.exp(-(((B0-22)/11)**2+((tG-20)/10)**2+((T-41)/10)**2+((pH-3.1)/0.5)**2));
+  const g2=Math.exp(-(((B0-30)/8)**2+((tG-12)/6)**2+((T-30)/8)**2+((pH-4.1)/0.3)**2));
+  const rs = 1.05 + 1.45*g1 + 0.75*g2 - 0.25*Math.abs(flow-1.0) + 0.04*hold;
+  const tail = 1.05 + 0.35*((pH-3.0)/1.2)**2 + 0.006*(40-T) - 0.004*(conc-20);
+  const rt = 3 + hold + 0.78*tG*(1-(B0-10)/80)/flow;
+  const p = 300 + 6.5*(35-T) + 2.6*(30-B0) + 220*(flow-1.0);
+  return {rs, tail, rt, p};
+}
+function labRun(x, drift){
+  const t=labTruth(xFull(x));
+  const r=Math.random;
+  const y={rs:t.rs-0.01*(drift||0)+gauss(r)*0.04, tail:t.tail+gauss(r)*0.02, rt:t.rt+gauss(r)*0.1, p:t.p+gauss(r)*3};
+  for(const k in y) y[k]=+y[k].toFixed(RESULTS[k].dec+1);
+  if(y.p>pLimit()) return {status:'failed', y:{p:y.p}, note:'Overpressure – run stopped'};
+  return {status:'done', y, note:''};
+}
+
+/* =========================================================================
+   7. MODELS, SUGGESTIONS, MODR
+   ========================================================================= */
+function runsSignature(){return JSON.stringify([S.runs.map(r=>[r.x,r.status,r.y]),S.goals,S.params.map(p=>[p.key,p.on,p.lo,p.hi])])}
+function models(){
+  const sig=runsSignature();
+  if(M&&M.sig===sig) return M.m;
+  const m=buildModels(); M={sig,m}; return m;
+}
+function buildModels(){
+  const P=act();
+  const done=S.runs.filter(r=>r.status==='done'&&r.y&&r.y.rs!=null);
+  if(done.length<3||!P.length) return null;
+  const X=done.map(r=>toU(r.x));
+  const centers=done.filter(r=>r.src==='center');
+  const nv = vals => centers.length>=2 ? variance(vals) : null;
+  const m={P, done, X};
+  m.score=gpFit(X, done.map(r=>logScoreOf(r.y)), nv(centers.map(r=>logScoreOf(r.y))));
+  for(const k of ['rs','tail','rt']) m[k]=gpFit(X, done.map(r=>r.y[k]), nv(centers.map(r=>r.y[k])));
+  const pr=S.runs.filter(r=>(r.status==='done'||r.status==='failed')&&r.y&&r.y.p!=null);
+  m.p=gpFit(pr.map(r=>toU(r.x)), pr.map(r=>r.y.p), nv(centers.map(r=>r.y.p)));
+  return m;
+}
+function pPass(m,u){
+  let P=1;
+  for(const g of S.goals){
+    if(g.role==='prefer') continue;
+    const gp=m[g.key]; if(!gp) continue;
+    const pr=gpPred(gp,u), z=(pr.mu-g.limit)/pr.sdObs;
+    P*= g.dir==='ge' ? Phi(z) : Phi(-z);
+    if(P<1e-6) return P;
+  }
+  return P;
+}
+function bestRun(passingOnly){
+  let b=null;
+  for(const r of S.runs){
+    if(r.status!=='done'||!r.y||r.y.rs==null) continue;
+    if(passingOnly&&!passCheck(r.y).ok) continue;
+    const s=scoreOf(r.y);
+    if(!b||s>b.s) b={r,s};
+  }
+  return b;
+}
+
+function suggest(q){
+  const m=models(); if(!m) return null;
+  const P=m.P, d=P.length, rng=mulberry32(S.seed+S.runs.length*31);
+  const b=bestRun(false); const best=Math.log(b.s);   // EI works on the log-score scale the model uses
+  const seen=new Set(S.runs.map(r=>xKey(r.x)));
+  const cands=[], keys=new Set();
+  const push=u=>{const x=fromU(u),k=xKey(x);if(seen.has(k)||keys.has(k)||!ruleOK(x))return;keys.add(k);cands.push(toU(x))};
+  for(let i=0;i<2500;i++) push(Array.from({length:d},()=>rng()));
+  const bu=toU(b.r.x);
+  for(let i=0;i<700;i++) push(bu.map(v=>clamp(v+gauss(rng)*0.08,0,1)));
+  const pl=pLimit();
+  const feas=cands.map(u=>{if(!m.p)return 1;const pr=gpPred(m.p,u);return Phi((pl-pr.mu)/pr.sdObs)});
+  let gp=m.score; const out=[]; let maxEI=0;
+  const used=new Set(), picked=[];
+  const far=u=>picked.every(v=>Math.sqrt(u.reduce((s,a,i)=>s+(a-v[i])**2,0))>=0.15);  // keep a batch spread out
+  for(let k=0;k<q&&cands.length;k++){
+    let bi=-1, ba=-1, bp=null, bei=0;
+    for(let i=0;i<cands.length;i++){
+      if(used.has(i)||feas[i]<0.5||!far(cands[i])) continue;
+      // in a batch of 3+, the last pick goes purely to the most uncertain area (guards against local optima)
+      const pr=gpPred(gp,cands[i]); const ei=EI(pr.mu,pr.sd,best); const a=(q>=3&&k===q-1?pr.sd:ei)*feas[i];
+      if(a>ba){ba=a;bi=i;bp=pr;bei=ei}
+    }
+    if(bi<0) break;
+    if(k===0) maxEI=bei;
+    used.add(bi); picked.push(cands[bi]);
+    const u=cands[bi], x=fromU(u);
+    const sc=predScore(m,u), rs=gpPred(m.rs,u), rt=gpPred(m.rt,u);
+    out.push({x, mu:sc.mu, sd:sc.sd, rs:rs.mu, rsSd:rs.sdObs, rt:rt.mu, pass:pPass(m,u), feas:feas[bi],
+              reason: (q>=3&&k===q-1)||sc.lmu<best-0.05 ? 'Exploring an uncertain area' : 'Looks best'});
+    // "Kriging believer": pretend the prediction came true so the next pick goes elsewhere
+    gp=gpCore([...gp.X,u],[...gp.y,bp.mu],gp.ls,gp.sf2,gp.noise,gp.mean)||gp;
+  }
+  return {list:out, maxEI, best};
+}
+
+function importance(m){
+  const b=bestRun(false); if(!b) return [];
+  const u0=toU(b.r.x);
+  return m.P.map((p,j)=>{
+    let lo=Infinity,hi=-Infinity;
+    for(let t=0;t<=20;t++){const u=u0.slice();u[j]=t/20;const v=predScore(m,u).mu;lo=Math.min(lo,v);hi=Math.max(hi,v)}
+    return {p, j, effect:hi-lo, ls:m.score.ls[j]};
+  }).sort((a,b)=>b.effect-a.effect);
+}
+
+function computeBox(thr){
+  const m=models(); if(!m||!S.confirm.x) return {ok:false,reason:'No model or confirmed optimum yet.'};
+  const P=m.P, u0=toU(S.confirm.x), st=P.map(p=>p.step/(p.hi-p.lo));
+  if(pPass(m,u0)<thr) return {ok:false,reason:`At the confirmed optimum the model gives only ${(pPass(m,u0)*100).toFixed(0)} % probability of passing — below the ${Math.round(thr*100)} % threshold. Add edge runs (8a) or lower the threshold.`};
+  const levels=P.length<=5?3:2;
+  function check(L,H){
+    const pts=[[]];
+    for(let j=0;j<P.length;j++){
+      const vals = L[j]===H[j] ? [L[j]] : (levels===3 ? [L[j],(L[j]+H[j])/2,H[j]] : [L[j],H[j]]);
+      const nxt=[]; for(const p of pts) for(const v of vals) nxt.push([...p,v]);
+      pts.length=0; pts.push(...nxt);
+    }
+    for(const u of pts) if(pPass(m,u)<thr) return false;
+    return true;
+  }
+  let lo=u0.slice(), hi=u0.slice(), grew=true, it=0;
+  while(grew&&it<150){
+    grew=false; it++;
+    for(let j=0;j<P.length;j++){
+      for(const side of [0,1]){
+        const L=lo.slice(), H=hi.slice();
+        if(side===0){ if(L[j]<=1e-9) continue; L[j]=Math.max(0,L[j]-st[j]); }
+        else { if(H[j]>=1-1e-9) continue; H[j]=Math.min(1,H[j]+st[j]); }
+        if(check(L,H)){lo=L;hi=H;grew=true}
+      }
+    }
+  }
+  const ranges=P.map((p,j)=>({key:p.key, lo:snapVal(p,p.lo+lo[j]*(p.hi-p.lo)), hi:snapVal(p,p.lo+hi[j]*(p.hi-p.lo)),
+    opt:S.confirm.x[p.key], pct:Math.round((hi[j]-lo[j])*100)}));
+  return {ok:true, lo, hi, ranges, thr};
+}
+
+function edgeSuggest(n){
+  const m=models(); if(!m||!S.confirm.x) return [];
+  const u0=toU(S.confirm.x), rng=mulberry32(S.seed+999+S.runs.length);
+  const seen=new Set(S.runs.map(r=>xKey(r.x))), cands=[];
+  for(let i=0;i<1500;i++){
+    const x=fromU(u0.map(v=>clamp(v+(rng()*2-1)*0.35,0,1)));
+    if(!ruleOK(x)||seen.has(xKey(x))) continue;
+    const u=toU(x), p=pPass(m,u);
+    cands.push({x,u,p,a:4*p*(1-p)});
+  }
+  const pts=S.runs.map(r=>toU(r.x)), chosen=[];
+  const dist=(a,b)=>Math.sqrt(a.reduce((s,v,i)=>s+(v-b[i])**2,0));
+  cands.sort((a,b)=>b.a-a.a);
+  for(const c of cands){
+    if(chosen.length>=n) break;
+    if([...pts,...chosen.map(z=>z.u)].some(q=>dist(q,c.u)<0.07)) continue;
+    chosen.push(c);
+  }
+  return chosen;
+}
+
+/* =========================================================================
+   8. ACTIONS
+   ========================================================================= */
+function newRunId(){return S.runs.length+1}
+function addRun(x,src,round,status){S.runs.push({id:newRunId(),x:{...x},src,round,status:status||'pending',y:null,note:''})}
+
+function generateStart(){
+  const P=act(), d=S.design, rng=mulberry32(S.seed);
+  S.runs=[]; S.round=0; S.viewRound=0; S.sugg=null; S.hist=[];
+  if(d.method==='corners'){
+    const k=P.length;
+    for(let mask=0;mask<(1<<k);mask++){
+      const x={}; P.forEach((p,j)=>{x[p.key]=(mask>>j)&1?p.hi:p.lo});
+      if(ruleOK(x)) addRun(x,'start',0);
+    }
+  } else if(d.method==='lhs'){
+    const n=Math.max(2,d.n|0);
+    const perms=P.map(()=>{const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a});
+    for(let i=0;i<n;i++){
+      let x; let tries=0;
+      do{ const u=P.map((p,j)=>(perms[j][i]+rng())/n); x=fromU(u); tries++; } while(!ruleOK(x)&&tries<20);
+      addRun(x,'start',0);
+    }
+  }
+  const c={}; P.forEach(p=>c[p.key]=fixedValue(p));
+  for(let i=0;i<(d.center|0);i++) addRun(c,'center',0);
+  d.generated=true;
+}
+
+function simulatePending(filter){
+  let n=0;
+  for(const r of S.runs){
+    if(r.status!=='pending'||!filter(r)) continue;
+    const res=labRun(r.x, typeof r.round==='number'?r.round:S.round);
+    r.status=res.status; r.y=res.y; r.note=res.note; n++;
+  }
+  return n;
+}
+
+function csvEscape(v){v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function runsCSV(list){
+  const P=act();
+  const head=['run','round','type','status',...P.map(p=>p.key),'rs','tail','rt','p','score','note'];
+  const lines=[head.join(',')];
+  for(const r of list){
+    lines.push([r.id,r.round,r.src,r.status,...P.map(p=>r.x[p.key]),
+      r.y?.rs??'',r.y?.tail??'',r.y?.rt??'',r.y?.p??'', r.y&&r.y.rs!=null?scoreOf(r.y).toFixed(3):'', r.note].map(csvEscape).join(','));
+  }
+  return lines.join('\n');
+}
+function parseCSV(text){
+  const rows=text.trim().split(/\r?\n/).map(l=>l.split(',').map(s=>s.trim().replace(/^"|"$/g,'')));
+  const head=rows.shift()||[]; return rows.map(r=>Object.fromEntries(head.map((h,i)=>[h,r[i]])));
+}
+
+function toast(msg){const t=document.getElementById('toast');const d=document.createElement('div');d.textContent=msg;t.appendChild(d);setTimeout(()=>d.remove(),3800)}
+let modal=null, exportData=null;
+function offerText(name,text){exportData={name,text};modal='export';render()}
+
+const ACT = {
+  goProjects(){S.view='projects';render()},
+  help(){modal='help';render()},
+  closeModal(){modal=null;render()},
+  newProject(){S=makeState();M=null;modal='mode';S.modeChoice='gradient';render()},
+  resume(){S.view='steps';render()},
+  resetAll(){S=makeState();M=null;toast('Project deleted');render()},
+  pickMode(m){S.modeChoice=m;render()},
+  startProject(){
+    S.mode=S.modeChoice; S.params=PARAM_LIB[S.mode].map(p=>({...p}));
+    S.started=true; S.view='steps'; S.step=1; S.maxStep=1; modal=null; render(); window.scrollTo(0,0);
+  },
+  go(n){n=+n;if(n<=S.maxStep){S.step=n;render();window.scrollTo(0,0)}},
+  back(){if(S.step>1){S.step--;render();window.scrollTo(0,0)}else ACT.goProjects()},
+  proceed(){
+    const c=canProceed(S.step); if(!c.ok){toast(c.why);return}
+    S.done[S.step]=true; if(S.step<9){S.step++;S.maxStep=Math.max(S.maxStep,S.step)}
+    if(S.step===7&&!S.confirm.x){const b=bestRun(true)||bestRun(false);if(b)S.confirm.x={...b.r.x}}
+    render(); window.scrollTo(0,0);
+  },
+  addPeak(){S.peaks.push({name:'New peak',type:'Unknown',pair:'',std:'No'});render()},
+  delPeak(i){S.peaks.splice(+i,1);render()},
+  generate(){generateStart();toast(`${S.runs.length} starting runs created`);render()},
+  downloadStart(){offerText('starting-runs.csv',runsCSV(S.runs.filter(r=>r.round===0)))},
+  importFile(_,el){
+    const inp=document.createElement('input');inp.type='file';inp.accept='.csv';
+    inp.onchange=()=>{const f=inp.files[0];if(!f)return;f.text().then(t=>{
+      const rows=parseCSV(t), P=act(); let n=0;
+      S.runs=[];S.round=0;S.viewRound=0;S.hist=[];S.sugg=null;
+      for(const r of rows){
+        const x={}; let ok=true; P.forEach(p=>{const v=parseFloat(r[p.key]);if(isNaN(v))ok=false;else x[p.key]=snapVal(p,v)});
+        if(!ok) continue;
+        const run={id:newRunId(),x,src:'import',round:0,status:'pending',y:null,note:'Imported'};
+        const rs=parseFloat(r.rs);
+        if(!isNaN(rs)){run.status='done';run.y={rs,tail:parseFloat(r.tail),rt:parseFloat(r.rt),p:parseFloat(r.p)}}
+        S.runs.push(run); n++;
+      }
+      S.design.generated=n>0; toast(`${n} runs imported`); render();
+    })};
+    inp.click();
+  },
+  viewRound(r){S.viewRound=isNaN(+r)?r:+r;render()},
+  simulate(){const vr=S.viewRound;const n=simulatePending(r=>r.round===vr);toast(n?`Simulated lab results for ${n} run(s)`:'No pending runs in this round');render()},
+  uploadResults(){
+    const inp=document.createElement('input');inp.type='file';inp.accept='.csv';
+    inp.onchange=()=>{const f=inp.files[0];if(!f)return;f.text().then(t=>{
+      let n=0; for(const row of parseCSV(t)){
+        const r=S.runs.find(z=>String(z.id)===String(row.run)); if(!r) continue;
+        const rs=parseFloat(row.rs),tail=parseFloat(row.tail),rt=parseFloat(row.rt),p=parseFloat(row.p);
+        if(!isNaN(rs)){r.y={rs,tail,rt,p};r.status='done';n++}
+        else if(!isNaN(p)){r.y={p};r.status='failed';n++}
+      }
+      toast(`${n} results read from file`);render();
+    })};
+    inp.click();
+  },
+  downloadRound(){offerText(`round-${S.viewRound}-run-list.csv`,runsCSV(S.runs.filter(r=>r.round===S.viewRound)))},
+  analyse(){
+    const left=S.design.budget-optRuns()-1;            // keep 1 run for the center check
+    if(left<1){toast('Run budget reached — no further suggestions. Proceed with the best run or raise the budget in step 4.');return}
+    const q=Math.min(Math.max(1,S.design.perRound|0),left);
+    const res=suggest(q);
+    if(!res){toast('Need at least 3 completed runs to build the model');return}
+    S.sugg=res.list; S.hist.push({round:S.round,maxEI:res.maxEI,best:res.best,at:S.runs.length});
+    render();
+  },
+  dropSugg(i){S.sugg.splice(+i,1);render()},
+  sendRound(){
+    if(!S.sugg||!S.sugg.length) return;
+    const r=S.round+1;
+    for(const s of S.sugg) addRun(s.x,'suggested',r);
+    const c={}; act().forEach(p=>c[p.key]=fixedValue(p)); addRun(c,'center',r);
+    S.round=r; S.viewRound=r; S.sugg=null; toast(`Round ${r} sent to the lab (${S.runs.filter(z=>z.round===r).length} runs)`); render();
+  },
+  insResp(v){S.ins.resp=v;render()},
+  insLayer(v){S.ins.layer=v;render()},
+  simConfirm(){
+    if(!S.confirm.x) return;
+    const n=Math.max(1,S.confirm.reps|0);
+    for(let i=0;i<n;i++) addRun(S.confirm.x,'confirm','Confirm');
+    simulatePending(r=>r.src==='confirm');
+    const reps=S.runs.filter(r=>r.src==='confirm'&&xKey(r.x)===xKey(S.confirm.x));
+    S.confirm.status = reps.length && reps.every(r=>r.status==='done'&&passCheck(r.y).ok) ? 'pass' : 'fail';
+    S.modr.box=null; S.modr.verify=[]; S.modr.verified=null;
+    render();
+  },
+  useBest(){const b=bestRun(true)||bestRun(false);if(b){S.confirm.x={...b.r.x};S.confirm.status=null;render()}},
+  backToRounds(){S.step=5;render();window.scrollTo(0,0)},
+  modrTab(t){S.modr.tab=t;render()},
+  suggestEdges(){
+    const e=edgeSuggest(Math.max(1,S.modr.nEdge|0));
+    e.forEach(c=>addRun(c.x,'edge','MODR'));
+    toast(`${e.length} edge runs added`); S.modr.box=null; render();
+  },
+  simEdges(){const n=simulatePending(r=>r.src==='edge');toast(`Simulated ${n} edge run(s)`);S.modr.box=null;render()},
+  calcBox(){
+    const b=computeBox(S.modr.thr); S.modr.box=b; S.modr.verify=[]; S.modr.verified=null;
+    if(!b.ok) toast('MODR could not be drawn — see message');
+    render();
+  },
+  makeCorners(){
+    const b=S.modr.box; if(!b||!b.ok) return;
+    const m=models(), imp=importance(m).slice(0,2).map(z=>z.j), P=m.P, u0=toU(S.confirm.x);
+    const pts=[];
+    for(const a of [0,1]) for(const c of [0,1]){const u=u0.slice();u[imp[0]]=a?b.hi[imp[0]]:b.lo[imp[0]];if(imp[1]!=null)u[imp[1]]=c?b.hi[imp[1]]:b.lo[imp[1]];pts.push(u)}
+    pts.push(P.map((_,j)=>b.lo[j])); pts.push(P.map((_,j)=>b.hi[j]));
+    const seen=new Set();
+    S.modr.verify=[];
+    for(const u of pts){const x=fromU(u),k=xKey(x);if(seen.has(k))continue;seen.add(k);S.modr.verify.push({x,status:'pending',y:null})}
+    S.modr.verified=null; render();
+  },
+  simCorners(){
+    for(const v of S.modr.verify){ if(v.status!=='pending') continue;
+      const res=labRun(v.x,0); v.status=res.status; v.y=res.y;
+      S.runs.push({id:newRunId(),x:{...v.x},src:'verify',round:'MODR',status:res.status,y:res.y,note:res.note});
+    }
+    S.modr.verified=S.modr.verify.every(v=>v.status==='done'&&passCheck(v.y).ok);
+    render();
+  },
+  tighten(){S.modr.thr=Math.min(0.995,+(S.modr.thr+0.02).toFixed(3));ACT.calcBox();if(S.modr.box&&S.modr.box.ok)ACT.makeCorners()},
+  exportCSV(){offerText('all-runs.csv',runsCSV(S.runs))},
+  exportJSON(){offerText('bayesian-project.json',JSON.stringify(S,null,2))},
+  copyExport(){
+    const sel=()=>{const el=document.getElementById('exportText');if(el){el.focus();el.select()}};
+    try{navigator.clipboard.writeText(exportData.text).then(()=>toast('Copied to clipboard'),()=>{sel();toast('Text selected — press Ctrl+C to copy')})}
+    catch(e){sel();toast('Text selected — press Ctrl+C to copy')}
+  }
+};
+
+function canProceed(step){
+  if(step===1){ if(!S.ctx.product||!S.ctx.test) return {ok:false,why:'Fill in product and test name'}; if(S.peaks.length<2) return {ok:false,why:'List at least 2 expected peaks'}; }
+  if(step===2){ if(!S.goals.some(g=>g.role==='must')) return {ok:false,why:'At least one result needs a must-pass limit'}; }
+  if(step===3){ const P=act(); if(P.length<2) return {ok:false,why:'Select at least 2 parameters to optimize'};
+    if(P.some(p=>!(p.hi>p.lo)||!(p.step>0))) return {ok:false,why:'Each parameter needs lower < upper and a step > 0'}; }
+  if(step===4){ if(!S.design.generated||!S.runs.length) return {ok:false,why:'Generate (or import) the starting runs first'}; }
+  if(step===5){ if(!S.hist.length) return {ok:false,why:'Analyse results at least once'}; if(!bestRun(true)) return {ok:false,why:'No run passes every must-pass limit yet — keep optimizing'}; }
+  if(step===7){ if(S.confirm.status!=='pass') return {ok:false,why:'Confirm the optimum first (replicates must pass)'}; }
+  if(step===8){ if(!S.modr.box||!S.modr.box.ok) return {ok:false,why:'Draw the MODR (8b) first'}; if(!S.modr.verified) return {ok:false,why:'Verify the MODR corners (8c) first'}; }
+  return {ok:true};
+}
+
+/* =========================================================================
+   9. SMALL RENDER HELPERS
+   ========================================================================= */
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tbd = id => `<span class="tbd" title="${esc(id+': '+OPEN[id]+' — open item, to be confirmed')}">TBD · ${id}</span>`;
+const lockedNote = () => S.runs.some(r=>r.status!=='pending') ? `<div class="alert a-info">🔒 <span>Locked because experiments have started. Changing parameters would invalidate the results so far (start a new project to change them).</span></div>` : '';
+const isLocked = () => S.runs.some(r=>r.status!=='pending');
+function inp(path,val,opt={}){
+  const t=opt.type||'text';
+  return `<input type="${t}" data-bind="${path}" ${opt.num?'data-num':''} ${opt.rr?'data-rr':''} value="${esc(val)}" ${opt.cls?`class="${opt.cls}"`:''} ${opt.dis?'disabled':''} ${opt.step?`step="${opt.step}"`:''} ${opt.min!=null?`min="${opt.min}"`:''} ${opt.max!=null?`max="${opt.max}"`:''} ${opt.ph?`placeholder="${esc(opt.ph)}"`:''}>`;
+}
+function sel(path,val,opts,opt={}){
+  return `<select data-bind="${path}" ${opt.rr?'data-rr':''} ${opt.num?'data-num':''} ${opt.dis?'disabled':''} ${opt.cls?`class="${opt.cls}"`:''}>${opts.map(o=>{const [v,l]=Array.isArray(o)?o:[o,o];return `<option value="${esc(v)}" ${String(v)===String(val)?'selected':''}>${esc(l)}</option>`}).join('')}</select>`;
+}
+function field(label,html,req){return `<div class="field"><label>${label}${req?' <span class="req">*</span>':''}</label>${html}</div>`}
+function how(title,body){return `<details class="how"><summary>ⓘ ${title}</summary><div class="body">${body}</div></details>`}
+function statusBadge(r){
+  if(r.status==='pending') return '<span class="badge b-pend">Pending</span>';
+  if(r.status==='failed') return '<span class="badge b-bad">Failed</span>';
+  const pc=passCheck(r.y); return pc.ok?'<span class="badge b-ok">Pass</span>':`<span class="badge b-warn" title="${esc('Fails: '+pc.fails.join(', '))}">Below limit</span>`;
+}
+const srcLabel = {start:'Start',center:'Center check',suggested:'Suggested',import:'Imported',confirm:'Confirm',edge:'Edge',verify:'Corner check'};
+const ramp = t => { // purple ramp 0..1
+  const a=[244,243,255], b=[150,136,245], c=[52,24,190];
+  const mix=(p,q,s)=>p.map((v,i)=>Math.round(v+(q[i]-v)*s));
+  const col = t<0.5 ? mix(a,b,t*2) : mix(b,c,(t-0.5)*2);
+  return `rgb(${col.join(',')})`;
+};
+
+/* --- SVG charts --- */
+function desirCurve(g){
+  const lo=Math.min(g.zero,g.one,g.limit), hi=Math.max(g.zero,g.one,g.limit), pad=(hi-lo)*0.25||1;
+  const a=lo-pad, b=hi+pad, W=150, H=40, X=v=>6+(v-a)/(b-a)*(W-12), Y=d=>H-6-d*(H-14);
+  let pts=''; for(let i=0;i<=40;i++){const v=a+(b-a)*i/40;pts+=`${X(v).toFixed(1)},${Y(desir(g,v)).toFixed(1)} `}
+  const lim = g.role!=='prefer' ? `<line x1="${X(g.limit)}" x2="${X(g.limit)}" y1="4" y2="${H-4}" stroke="#c42b2b" stroke-dasharray="3 3"/>` : '';
+  return `<svg class="mini" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="score curve"><line x1="6" x2="${W-6}" y1="${H-6}" y2="${H-6}" stroke="#dcdbe9"/>${lim}<polyline points="${pts}" fill="none" stroke="#4c48f7" stroke-width="2"/></svg>`;
+}
+function lineChart(points,{target,ylabel,ymin,ymax}){
+  const W=640,H=230,L=52,R=20,T=18,B=40;
+  if(!points.length) return '<div class="empty">No completed runs yet</div>';
+  const xs=points.map(p=>p.x), lo=ymin!=null?ymin:Math.min(...points.map(p=>p.y),target??Infinity)-0.2, hi=ymax!=null?ymax:Math.max(...points.map(p=>p.y),target??-Infinity)+0.2;
+  const X=i=>L+(points.length===1?(W-L-R)/2:i*(W-L-R)/(points.length-1)), Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+  const ticks=5; let grid='';
+  for(let i=0;i<=ticks;i++){const v=lo+(hi-lo)*i/ticks;grid+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eeedf7"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="#6c757d">${v.toFixed(1)}</text>`}
+  const tgt = target!=null ? `<line x1="${L}" x2="${W-R}" y1="${Y(target)}" y2="${Y(target)}" stroke="#c42b2b" stroke-dasharray="5 4"/><text x="${W-R}" y="${Y(target)-6}" text-anchor="end" font-size="11" fill="#c42b2b">Target ${target}</text>` : '';
+  const poly=points.map((p,i)=>`${X(i)},${Y(p.y)}`).join(' ');
+  const dots=points.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.y)}" r="4.5" fill="#4c48f7"><title>${esc(p.label)}: ${p.y.toFixed(2)}</title></circle><text x="${X(i)}" y="${Y(p.y)-10}" text-anchor="middle" font-size="11" fill="#212529">${p.y.toFixed(2)}</text><text x="${X(i)}" y="${H-B+18}" text-anchor="middle" font-size="11" fill="#6c757d">${esc(p.label)}</text>`).join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(ylabel)}">${grid}${tgt}<polyline points="${poly}" fill="none" stroke="#4c48f7" stroke-width="2.2"/>${dots}<text x="14" y="${T+(H-T-B)/2}" font-size="11" fill="#6c757d" transform="rotate(-90 14 ${T+(H-T-B)/2})" text-anchor="middle">${esc(ylabel)}</text></svg>`;
+}
+function scatterChart(pts,label){
+  const W=360,H=330,L=50,R=16,T=16,B=44;
+  const all=pts.flatMap(p=>[p.obs,p.pred]); let lo=Math.min(...all), hi=Math.max(...all); const pad=(hi-lo)*0.08||0.1; lo-=pad; hi+=pad;
+  const X=v=>L+(v-lo)/(hi-lo)*(W-L-R), Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+  let ax=''; for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4;ax+=`<text x="${X(v)}" y="${H-B+16}" text-anchor="middle" font-size="10.5" fill="#6c757d">${v.toFixed(2)}</text><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="10.5" fill="#6c757d">${v.toFixed(2)}</text>`}
+  const worst=pts.reduce((w,p,i)=>Math.abs(p.obs-p.pred)>Math.abs(pts[w].obs-pts[w].pred)?i:w,0);
+  const dots=pts.map((p,i)=>`<circle cx="${X(p.obs)}" cy="${Y(p.pred)}" r="${i===worst?6:4.5}" fill="${i===worst?'#c42b2b':'#4c48f7'}" fill-opacity="0.8"><title>Run ${p.id}: measured ${p.obs.toFixed(2)}, predicted ${p.pred.toFixed(2)}</title></circle>`).join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Predicted vs measured"><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="#fbfbff" stroke="#eeedf7"/><line x1="${X(lo)}" y1="${Y(lo)}" x2="${X(hi)}" y2="${Y(hi)}" stroke="#9a98c9" stroke-dasharray="4 4"/>${ax}${dots}<text x="${L+(W-L-R)/2}" y="${H-6}" text-anchor="middle" font-size="11" fill="#6c757d">Measured ${esc(label)}</text><text x="12" y="${T+(H-T-B)/2}" font-size="11" fill="#6c757d" transform="rotate(-90 12 ${T+(H-T-B)/2})" text-anchor="middle">Predicted (run left out)</text></svg>`;
+}
+function scatter2D(runs,P,i,j){
+  const W=360,H=260,L=46,R=12,T=12,B=40, p=P[i], q=P[j];
+  const X=v=>L+(v-p.lo)/(p.hi-p.lo)*(W-L-R), Y=v=>T+(q.hi-v)/(q.hi-q.lo)*(H-T-B);
+  const col={start:'#4c48f7',center:'#a15c00',import:'#15803d'};
+  const dots=runs.map(r=>`<circle cx="${X(r.x[p.key])}" cy="${Y(r.x[q.key])}" r="5" fill="${col[r.src]||'#4c48f7'}" fill-opacity=".8"><title>Run ${r.id}</title></circle>`).join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Starting runs"><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="#fbfbff" stroke="#e5e4f3"/>${dots}
+  <text x="${L}" y="${H-B+16}" font-size="10.5" fill="#6c757d">${p.lo}</text><text x="${W-R}" y="${H-B+16}" font-size="10.5" fill="#6c757d" text-anchor="end">${p.hi}</text>
+  <text x="${L-6}" y="${H-B}" font-size="10.5" fill="#6c757d" text-anchor="end">${q.lo}</text><text x="${L-6}" y="${T+10}" font-size="10.5" fill="#6c757d" text-anchor="end">${q.hi}</text>
+  <text x="${L+(W-L-R)/2}" y="${H-8}" text-anchor="middle" font-size="11" fill="#6c757d">${esc(fmtP(p))}</text>
+  <text x="12" y="${T+(H-T-B)/2}" font-size="11" fill="#6c757d" transform="rotate(-90 12 ${T+(H-T-B)/2})" text-anchor="middle">${esc(fmtP(q))}</text></svg>`;
+}
+
+/* --- heatmap drawn on canvas after render --- */
+function drawHeat(id,{m,i,j,base,layer,box,thr,runs}){
+  after.push(()=>{
+    const cv=document.getElementById(id); if(!cv||!cv.getContext) return;
+    const N=44, S2=440; cv.width=S2; cv.height=S2; const ctx=cv.getContext('2d'); if(!ctx) return;
+    const pad=34, cell=(S2-pad-8)/N; const vals=[];
+    for(let a=0;a<N;a++){for(let b=0;b<N;b++){
+      const u=base.slice(); u[i]=(a+0.5)/N; u[j]=1-(b+0.5)/N;
+      let v;
+      if(layer==='score') v=predScore(m,u).mu;
+      else if(layer==='sd') v=predScore(m,u).sd;
+      else if(layer==='rs') v=gpPred(m.rs,u).mu;
+      else v=pPass(m,u);
+      vals.push([a,b,v]);
+    }}
+    let lo=Infinity,hi=-Infinity; for(const [,,v] of vals){lo=Math.min(lo,v);hi=Math.max(hi,v)}
+    if(layer==='pass'){lo=0;hi=1}
+    for(const [a,b,v] of vals){ctx.fillStyle=ramp((v-lo)/((hi-lo)||1));ctx.fillRect(pad+a*cell,b*cell+4,cell+0.6,cell+0.6)}
+    if(layer==='pass'&&thr!=null){ctx.strokeStyle='rgba(21,128,61,.9)';ctx.lineWidth=1.2;
+      for(const [a,b,v] of vals){if(v>=thr){ctx.strokeRect(pad+a*cell+cell*0.3,b*cell+4+cell*0.3,cell*0.4,cell*0.4)}}}
+    const Xp=u=>pad+u*N*cell, Yp=u=>(1-u)*N*cell+4;
+    if(box){ctx.strokeStyle='#c42b2b';ctx.lineWidth=2.5;ctx.setLineDash([6,4]);ctx.strokeRect(Xp(box.lo[i]),Yp(box.hi[j]),Xp(box.hi[i])-Xp(box.lo[i]),Yp(box.lo[j])-Yp(box.hi[j]));ctx.setLineDash([])}
+    for(const r of runs||[]){const u=toU(r.x);ctx.beginPath();ctx.arc(Xp(u[i]),Yp(u[j]),3.6,0,7);ctx.fillStyle=r.status==='failed'?'#c42b2b':'#fff';ctx.fill();ctx.strokeStyle='#1f1d4d';ctx.lineWidth=1;ctx.stroke()}
+    ctx.beginPath();ctx.arc(Xp(base[i]),Yp(base[j]),6,0,7);ctx.fillStyle='#ffb800';ctx.fill();ctx.strokeStyle='#1f1d4d';ctx.stroke();
+    ctx.fillStyle='#6c757d';ctx.font='12px Open Sans, sans-serif';const P=m.P;
+    ctx.textAlign='left';ctx.fillText(String(P[i].lo),pad,S2-2);ctx.textAlign='right';ctx.fillText(String(P[i].hi),S2-8,S2-2);
+    ctx.save();ctx.translate(12,N*cell+4);ctx.rotate(-Math.PI/2);ctx.textAlign='left';ctx.fillText(String(P[j].lo),0,0);ctx.textAlign='right';ctx.fillText(String(P[j].hi),N*cell,0);ctx.restore();
+    const lg=document.getElementById(id+'-lg'); if(lg) lg.innerHTML=`<span>${layer==='pass'?'0 %':fmt(lo,2)}</span><span class="ramp" style="background:linear-gradient(90deg,${ramp(0)},${ramp(.5)},${ramp(1)})"></span><span>${layer==='pass'?'100 %':fmt(hi,2)}</span>`;
+  });
+}
+
+/* =========================================================================
+   10. VIEWS
+   ========================================================================= */
+function viewProjects(){
+  const st=S.started ? (()=>{const used=optRuns();const s=STEPS[S.step-1];return `<table class="t"><tr><th>Project</th><th>Mode</th><th>Current step</th><th class="r">Runs used</th><th></th></tr>
+    <tr><td><b>${esc(S.ctx.product)}</b><div class="small muted">${esc(S.ctx.test)}</div></td><td>${S.mode==='gradient'?'Gradient':'Isocratic'}</td><td>${s.n}. ${esc(s.name)}</td><td class="r">${used} / ${S.design.budget}</td>
+    <td class="r"><button class="btn small" data-act="resume">Resume →</button> <button class="btn small ghost" data-act="resetAll">Delete</button></td></tr></table>`})()
+    : `<div class="empty">No ongoing projects yet. Start a new project to see the workflow.</div>`;
+  return `
+  <div class="card hero">
+    <div class="eyebrow">Analytical Method Development · Prototype</div>
+    <h1>Bayesian Method Optimization</h1>
+    <p>HPLC method optimization through Bayesian-based selection of method parameters. The app suggests the next experiments from the results so far, confirms the best setting, then maps the safe operating region (MODR).</p>
+    <div class="row"><button class="btn" data-act="newProject" style="background:#fff;color:#4c48f7">Start new project →</button></div>
+  </div>
+  <div class="proto">This prototype runs on a <b>simulated lab</b>: "lab results" come from a virtual HPLC with a hidden optimum. All numbers are illustrative.</div>
+  <div class="card"><h3>Ongoing projects</h3><p class="lead">Resume where you left off.</p>${st}</div>
+  <div class="card"><h3>How the workflow runs</h3><p class="lead">Four phases. Phase 2 repeats until the best setting is confirmed; phase 3 maps the safe zone around it.</p>
+    <div class="phasebox">
+      <div><h4>1 · Set up</h4><ul><li>Method context</li><li>Goals &amp; limits</li><li>Parameter space</li><li>Starting runs</li></ul></div>
+      <div><h4>2 · Find the best ↺</h4><ul><li>Optimization rounds</li><li>Model insights</li><li>Confirm optimum</li></ul></div>
+      <div><h4>3 · Map the safe zone</h4><ul><li>Map the edges</li><li>Draw MODR</li><li>Verify corners</li></ul></div>
+      <div><h4>4 · Finish</h4><ul><li>Report</li></ul></div>
+    </div></div>`;
+}
+
+function head(title,sub){
+  const s=STEPS[S.step-1];
+  return `<div class="pagehead"><div><div class="eyebrow">Step ${s.n} of 9 · ${esc(s.phase)}</div><h1>${esc(title)}</h1><div class="sub">${sub}</div></div></div>
+  <div class="proto">Prototype · simulated lab · illustrative data. Items marked ${tbd('Q1').replace('TBD · Q1','TBD')} are open questions with an assumed default.</div>`;
+}
+function footerNav(){
+  const c=canProceed(S.step);
+  return `<div class="footerbar noprint"><button class="btn" data-act="back">← Back</button>
+  <div class="row">${!c.ok?`<span class="hint">${esc(c.why)}</span>`:''}${S.step<9?`<button class="btn" data-act="proceed" ${c.ok?'':'disabled'}>Proceed →</button>`:''}</div></div>`;
+}
+
+/* ---- Step 1 ---- */
+function step1(){
+  const c=S.ctx;
+  const names=S.peaks.map(p=>p.name);
+  return head('Method Context','What method is being developed, and what stays fixed during optimization.')+
+  how('How this step works',`<p>Everything here is <b>recorded, not optimized</b>. It makes runs from different days comparable and tells the model which peaks to expect.</p>
+   <ul><li><b>One fixed sample</b> is used for the whole project, otherwise results from different rounds cannot be compared.</li>
+   <li><b>Expected peaks</b> let the app count peaks and track which peak is which when the elution order changes between conditions — a classic trap in automated HPLC optimization.</li>
+   <li>Changing the column or mobile-phase batch mid-project can cause drift; it is recorded so it can be flagged.</li></ul>`)+
+  `<div class="card"><h3>Product details</h3><p class="lead">Basic record of the method.</p><div class="grid">
+    ${field('Vertical',sel('ctx.vertical',c.vertical,['OSD','API','Injectables','Biologics']),1)}
+    ${field('Product',inp('ctx.product',c.product),1)}
+    ${field('Test name',sel('ctx.test',c.test,['Related Substances','Assay','Dissolution']),1)}
+    ${field('Stage',sel('ctx.stage',c.stage,['Optimization','Screening','Method Verification']),1)}
+    ${field('Instrumentation',sel('ctx.instrument',c.instrument,['HPLC','UPLC']),1)}
+    ${field('Strength',inp('ctx.strength',c.strength))}
+    <div class="span2">${field('Goal',inp('ctx.goal',c.goal),1)}</div>
+    <div class="field"><label>Chromatography mode</label><div style="padding-top:5px"><span class="badge b-info">${S.mode==='gradient'?'Gradient':'Isocratic'}</span></div></div>
+  </div></div>
+  <div class="card"><h3>Fixed conditions ${tbd('Q7')} ${tbd('Q9')}</h3><p class="lead">Kept constant for every run. Assumes column, organic type and buffer were chosen beforehand (screening not in scope).</p><div class="grid">
+    ${field('Column',inp('ctx.column',c.column))}${field('Column ID / serial',inp('ctx.columnId',c.columnId))}
+    ${field('Detection wavelength',inp('ctx.wavelength',c.wavelength))}${field('Flow rate (if not optimized)',inp('ctx.flowFixed',c.flowFixed))}
+    ${field('Mobile phase A',inp('ctx.mpA',c.mpA))}${field('Mobile phase B',inp('ctx.mpB',c.mpB))}
+    ${field('Mobile-phase batch',inp('ctx.mpBatch',c.mpBatch))}
+  </div></div>
+  <div class="card"><h3>Development sample &amp; peak identification</h3><p class="lead">The same sample is injected in every run.</p><div class="grid g2">
+    ${field(`Sample used for development ${tbd('Q3')}`,sel('ctx.sample',c.sample,['Spiked sample (API + impurities at 0.15 %)','Resolution mixture','Stressed (degraded) sample','Placebo + spike']))}
+    ${field(`How peaks are identified ${tbd('Q4')}`,sel('ctx.peakId',c.peakId,['Reference standards + DAD spectra','Reference standards only','DAD spectral match','Mass spectrometry']))}
+  </div></div>
+  <div class="card"><h3>Expected peaks ${tbd('Q8')}</h3><p class="lead">Known compounds and critical pairs. New peaks that appear during optimization can be added as “Unknown”.</p>
+   <div class="tablewrap"><table class="t"><tr><th>#</th><th>Peak name</th><th>Type</th><th>Critical pair with</th><th>Standard available</th><th></th></tr>
+   ${S.peaks.map((p,i)=>`<tr><td>${i+1}</td><td>${inp(`peaks.${i}.name`,p.name,{cls:'cell',rr:1})}</td>
+     <td>${sel(`peaks.${i}.type`,p.type,['API','Impurity','Degradant','Unknown'],{cls:'cell'})}</td>
+     <td>${sel(`peaks.${i}.pair`,p.pair,[['','—'],...names.filter(n=>n!==p.name)],{cls:'cell'})}</td>
+     <td>${sel(`peaks.${i}.std`,p.std,['Yes','No'],{cls:'cell'})}</td>
+     <td class="r"><button class="xbtn" data-act="delPeak" data-arg="${i}" title="Remove">×</button></td></tr>`).join('')}
+   </table></div><div style="margin-top:10px"><button class="btn small ghost" data-act="addPeak">+ Add peak</button></div></div>`+footerNav();
+}
+
+/* ---- Step 2 ---- */
+function step2(){
+  const ex=S.example, sc=scoreOf(ex), pc=passCheck(ex);
+  const rows=S.goals.map((g,i)=>{const R=RESULTS[g.key];return `<tr>
+    <td><b>${R.name}</b>${R.unit?` <span class="muted">(${R.unit})</span>`:''}</td>
+    <td>${sel(`goals.${i}.role`,g.role,[['must','Must pass'],['prefer','Prefer (no hard limit)'],['safety','Safety limit']],{cls:'cell',rr:1})}</td>
+    <td>${g.role!=='prefer'?`<div class="row" style="flex-wrap:nowrap">${sel(`goals.${i}.dir`,g.dir,[['ge','≥'],['le','≤']],{cls:'cell',rr:1})}${inp(`goals.${i}.limit`,g.limit,{type:'number',num:1,rr:1,cls:'cell num',step:'any'})}</div>`:'<span class="muted">—</span>'}</td>
+    <td>${g.role!=='safety'?inp(`goals.${i}.zero`,g.zero,{type:'number',num:1,rr:1,cls:'cell num',step:'any'}):'<span class="muted">—</span>'}</td>
+    <td>${g.role!=='safety'?inp(`goals.${i}.one`,g.one,{type:'number',num:1,rr:1,cls:'cell num',step:'any'}):'<span class="muted">—</span>'}</td>
+    <td>${g.role!=='safety'?inp(`goals.${i}.w`,g.w,{type:'number',num:1,rr:1,cls:'cell num',min:0,step:1}):'<span class="muted">—</span>'}</td>
+    <td>${g.role!=='safety'?desirCurve(g):'<span class="small muted">Not scored, only enforced</span>'}</td></tr>`}).join('');
+  return head('Goals & Acceptance Criteria','What a good method looks like. Must-pass limits feed the MODR; score settings steer the search.')+
+  how('How the score works',`<p>Each result is turned into a 0–1 “how happy are we” number (<b>desirability</b>): at <i>Score 1 at</i> or better it counts 1, then a straight line down towards <i>Score 0 at</i>, where it fades smoothly to almost 0 (a soft floor, so the model can still tell “bad” from “very bad”). The red dashed line in each curve is the must-pass limit.</p>
+   <p>The results are combined with a <b>weighted geometric mean</b>. Unlike an average, if any one result is near 0 the total is near 0 — a method that fails one criterion cannot be “good on average”.</p>
+   <p><b>Safety limits</b> (e.g. back pressure) are never traded off: suggestions predicted to break them are filtered out.</p>
+   <p>Raw results are always stored, so changing these settings later re-scores every run without new experiments.</p>`)+
+  `<div class="card"><h3>Results and limits ${tbd('Q13')}</h3><p class="lead">The prototype measures four results; the real tool would offer the full result list (S/N, plate count, peak purity…).</p>
+   <div class="tablewrap"><table class="t"><tr><th>Result</th><th>Role</th><th>Must-pass limit</th><th>Score 0 at</th><th>Score 1 at</th><th>Weight</th><th>Score curve</th></tr>${rows}</table></div></div>
+  <div class="split">
+   <div class="card"><h3>Try it: score of an example run</h3><p class="lead">Type example results to see how the score and pass check react.</p><div class="grid">
+     ${field('Resolution',inp('example.rs',ex.rs,{type:'number',num:1,rr:1,step:'any'}))}${field('Tailing',inp('example.tail',ex.tail,{type:'number',num:1,rr:1,step:'any'}))}
+     ${field('Run time (min)',inp('example.rt',ex.rt,{type:'number',num:1,rr:1,step:'any'}))}${field('Pressure (bar)',inp('example.p',ex.p,{type:'number',num:1,rr:1,step:'any'}))}</div>
+     <div class="alert ${pc.ok?'a-ok':'a-warn'}" style="margin-top:12px"><span>Combined score <b>${fmt(sc,2)}</b> · ${pc.ok?'<b>passes</b> every limit':'fails: <b>'+esc(pc.fails.join(', '))+'</b>'}</span></div>
+     <div class="small muted">${S.goals.filter(g=>g.role!=='safety').map(g=>`${RESULTS[g.key].name}: ${fmt(desir(g,ex[g.key]),2)}`).join(' · ')}</div></div>
+   <div class="card"><h3>How results are combined ${tbd('D2')}</h3><p class="lead">One number is fastest; a trade-off view shows the best compromises when goals conflict.</p>
+     <div class="pillset">${[['score','One combined score'],['tradeoff','Trade-off view']].map(([v,l])=>`<button data-act="setCombine" data-arg="${v}" class="${S.combine===v?'on':''}">${l}</button>`).join('')}</div>
+     <p class="small muted" style="margin-top:10px">${S.combine==='score'?'The optimizer maximizes the combined score. Recommended default: in the Leeds/Pfizer study this reached the target in about half the runs.':'Trade-off view: the optimizer looks for the best compromises (Pareto front). In this prototype the search still uses the combined score; the trade-off view is shown in Model Insights.'}</p></div>
+  </div>`+footerNav();
+}
+ACT.setCombine=v=>{S.combine=v;render()};
+
+/* ---- Step 3 ---- */
+function paramWarnings(){
+  const W=[], P=act(), ph=P.find(p=>p.key==='pH');
+  const buf=BUFFERS[S.rules.buffer];
+  if(ph&&buf){
+    const ok=buf.pka.map(k=>[k-1,k+1]);
+    const outside=[]; for(let v=ph.lo;v<=ph.hi+1e-9;v+=ph.step){const vv=+v.toFixed(2);if(!ok.some(([a,b])=>vv>=a&&vv<=b))outside.push(vv)}
+    if(outside.length) W.push({cls:'a-warn',t:`<b>pH vs buffer:</b> ${buf.name} buffers well only within ±1 unit of its pKa (${buf.pka.join(', ')}). pH ${Math.min(...outside)}–${Math.max(...outside)} is outside that range — consider formate (pKa 3.75) or acetate (pKa 4.76), or narrow the pH range.`});
+    const pk=String(S.rules.analytePka).split(/[,; ]+/).map(parseFloat).filter(v=>!isNaN(v));
+    for(const k of pk) if(k>=ph.lo-0.5&&k<=ph.hi+0.5) W.push({cls:'a-info',t:`<b>Analyte pKa ${k}:</b> retention can change sharply between pH ${(k-0.5).toFixed(1)} and ${(k+0.5).toFixed(1)}. The MODR maps will show this; a method set right on the cliff is fragile.`});
+    if(ph.lo<S.rules.colPhLo||ph.hi>S.rules.colPhHi) W.push({cls:'a-bad',t:`<b>Column pH limits:</b> the column allows pH ${S.rules.colPhLo}–${S.rules.colPhHi}. Suggestions outside this are blocked.`});
+  }
+  const b0=P.find(p=>p.key==='B0'); if(b0&&b0.hi>=95) W.push({cls:'a-bad',t:'<b>Linked rule:</b> starting %B must stay below the final 95 %B.'});
+  if(P.length>6) W.push({cls:'a-warn',t:`<b>${P.length} parameters:</b> Bayesian optimization works best with up to about 6; more parameters need more runs.`});
+  return W;
+}
+function step3(){
+  const L=isLocked(), P=S.params, combos=act().reduce((s,p)=>s*(Math.round((p.hi-p.lo)/p.step)+1),1);
+  return head('Parameter Space','Which method settings the app may change, and how far.')+
+  how('How this step works',`<p>These are the knobs (critical procedure parameters). They were pre-filled from your ${S.mode==='gradient'?'gradient':'isocratic'} choice; tick the ones to optimize. Unticked ones stay fixed at the middle of their range.</p>
+   <ul><li><b>Step</b> = the smallest change the lab can actually set. Suggestions are snapped to it (no “pH 3.417”).</li>
+   <li><b>Risk</b> and <b>why</b> record the risk assessment behind each choice (ICH Q14 expects parameters to be chosen by risk, e.g. an Ishikawa diagram or FMEA).</li>
+   <li>Rules below block impossible or unsafe suggestions and warn about chemistry traps.</li></ul>`)+lockedNote()+
+  `<div class="card"><h3>Parameters ${tbd('Q5')}</h3><p class="lead">${act().length} selected · ${combos.toLocaleString('en-US')} settable combinations — far too many to test, which is why the app chooses.</p>
+   <div class="tablewrap"><table class="t"><tr><th>Optimize</th><th>Parameter</th><th>Lower</th><th>Upper</th><th>Step</th><th>Unit</th><th>Risk</th><th>Why chosen</th><th class="r">Fixed at (if not optimized)</th></tr>
+   ${P.map((p,i)=>`<tr class="${p.on?'hl':''}"><td><input type="checkbox" data-bind="params.${i}.on" data-rr ${p.on?'checked':''} ${L?'disabled':''}></td><td><b>${esc(p.name)}</b></td>
+     <td>${inp(`params.${i}.lo`,p.lo,{type:'number',num:1,rr:1,cls:'cell num',step:'any',dis:L})}</td><td>${inp(`params.${i}.hi`,p.hi,{type:'number',num:1,rr:1,cls:'cell num',step:'any',dis:L})}</td>
+     <td>${inp(`params.${i}.step`,p.step,{type:'number',num:1,rr:1,cls:'cell num',step:'any',dis:L})}</td><td>${esc(p.unit||'—')}</td>
+     <td>${sel(`params.${i}.risk`,p.risk,['High','Medium','Low'],{cls:'cell'})}</td><td>${inp(`params.${i}.why`,p.why,{cls:'cell',ph:'reason'})}</td>
+     <td class="r">${p.on?'<span class="muted">optimized</span>':fixedValue(p)+' '+esc(p.unit)}</td></tr>`).join('')}</table></div></div>
+  <div class="card"><h3>Rules &amp; chemistry checks</h3><p class="lead">Used to block unsafe suggestions and to warn early.</p><div class="grid">
+    ${field('Buffer',sel('rules.buffer',S.rules.buffer,Object.entries(BUFFERS).map(([k,b])=>[k,`${b.name} (pKa ${b.pka.join(', ')})`]),{rr:1}))}
+    ${field('Known analyte pKa values',inp('rules.analytePka',S.rules.analytePka,{rr:1,ph:'e.g. 4.1, 9.2'}))}
+    ${field('Column pH limit — low',inp('rules.colPhLo',S.rules.colPhLo,{type:'number',num:1,rr:1,step:'any'}))}
+    ${field('Column pH limit — high',inp('rules.colPhHi',S.rules.colPhHi,{type:'number',num:1,rr:1,step:'any'}))}
+   </div>
+   <div style="margin-top:8px">${paramWarnings().map(w=>`<div class="alert ${w.cls}">${w.t}</div>`).join('')||'<div class="alert a-ok">No rule warnings.</div>'}</div>
+   <div class="small muted">Always enforced: final %B (95 %) above starting %B · pH within column limits · predicted back pressure below the safety limit (step 2).</div></div>`+footerNav();
+}
+
+/* ---- Step 4 ---- */
+function step4(){
+  const d=S.design, P=act(), k=P.length, L=isLocked();
+  const startRuns=S.runs.filter(r=>r.round===0);
+  return head('Starting Experiments','What to run first, and how many runs the project may use.')+
+  how('How the starting runs are chosen',`<p>At the start the model knows nothing, so the first runs should <b>cover the whole search space evenly</b>. Random picks can leave gaps.</p>
+   <ol><li><b>Latin hypercube:</b> each parameter's range is cut into equal slices and every slice is used exactly once, shuffled across runs.</li>
+   <li>Values are snapped to the step sizes and checked against the rules.</li>
+   <li><b>Center repeats:</b> identical runs at the middle of every range. Any difference between them is lab noise — the model needs that number to tell real effects from scatter, and the MODR needs it to compute probabilities.</li></ol>
+   <p>Alternatives: <b>corners</b> (every low/high combination — good coverage of the edges, but 2<sup>k</sup> runs) or <b>import</b> earlier results with the same column and fixed conditions.</p>`)+lockedNote()+
+  `<div class="card"><h3>Design &amp; budget ${tbd('Q10')} ${tbd('Q6')}</h3><p class="lead">Suggested default: 2 × ${k} parameters + 1 = <b>${2*k+1}</b> spread runs, plus center repeats.</p><div class="grid">
+    ${field('Starting design',sel('design.method',d.method,[['lhs','Spread-out (Latin hypercube)'],['corners',`Corners (2^${k} = ${2**k} runs)`],['import','Import earlier results (CSV)']],{rr:1,dis:L}))}
+    ${d.method==='lhs'?field('Spread-out runs',inp('design.n',d.n,{type:'number',num:1,rr:1,min:3,step:1,dis:L})):'<div></div>'}
+    ${field(`Center repeats ${tbd('Q11')}`,inp('design.center',d.center,{type:'number',num:1,rr:1,min:0,step:1,dis:L}))}
+    ${field('Total run budget',inp('design.budget',d.budget,{type:'number',num:1,rr:1,min:5,step:1}))}
+    ${field('Runs per round',inp('design.perRound',d.perRound,{type:'number',num:1,rr:1,min:1,max:8,step:1}))}
+   </div>
+   <div class="row" style="margin-top:14px">${d.method==='import'
+     ?`<button class="btn" data-act="importFile" ${L?'disabled':''}>Import CSV…</button><span class="small muted">Columns: ${P.map(p=>p.key).join(', ')}, and optionally rs, tail, rt, p</span>`
+     :`<button class="btn" data-act="generate" ${L?'disabled':''}>${d.generated?'Regenerate':'Generate'} starting runs</button>`}
+     ${startRuns.length?`<button class="btn ghost" data-act="downloadStart">Export run list (CSV)</button>`:''}</div></div>
+  ${startRuns.length?`<div class="split"><div class="card"><h3>Starting run list</h3><p class="lead">${startRuns.length} runs · these become Round 0 in step 5. The runs are set up and run in Empower.</p>
+    <div class="tablewrap"><table class="t"><tr><th>Run</th><th>Type</th>${P.map(p=>`<th class="r">${esc(p.name)}${p.unit?` (${esc(p.unit)})`:''}</th>`).join('')}</tr>
+    ${startRuns.map(r=>`<tr><td>${r.id}</td><td>${srcLabel[r.src]}</td>${P.map(p=>`<td class="r mono">${r.x[p.key]}</td>`).join('')}</tr>`).join('')}</table></div></div>
+    <div class="card"><h3>Coverage check</h3><p class="lead">First two parameters. Spread runs (purple) should fill the square; center repeats are orange.</p>${k>=2?scatter2D(startRuns,P,0,1):''}</div></div>`:''}`+footerNav();
+}
+
+/* ---- Step 5 ---- */
+function step5(){
+  const P=act(), d=S.design, used=optRuns(), m=models();
+  const rounds=[...new Set(S.runs.filter(r=>typeof r.round==='number').map(r=>r.round))].sort((a,b)=>a-b);
+  const vr=S.viewRound, list=S.runs.filter(r=>r.round===vr);
+  const best=bestRun(false), bestP=bestRun(true);
+  const pendingNow=S.runs.some(r=>r.status==='pending'&&typeof r.round==='number');
+  const doneCount=S.runs.filter(r=>r.status==='done').length;
+  // progress: cumulative best resolution by round
+  const prog=[]; for(const r of rounds){const pool=S.runs.filter(z=>typeof z.round==='number'&&z.round<=r&&z.status==='done'&&z.y&&z.y.rs!=null);if(pool.length)prog.push({x:r,y:Math.max(...pool.map(z=>z.y.rs)),label:r===0?'Start':'R'+r})}
+  const last2=S.hist.slice(-2), flat=last2.length===2&&last2.every(h=>h.maxEI<0.01);
+  const stop = bestP&&flat ? 'met' : used>=d.budget ? 'budget' : null;
+  const centers=S.runs.filter(r=>r.src==='center'&&r.status==='done');
+  const csd=centers.length>=2?Math.sqrt(variance(centers.map(r=>r.y.rs))):0.04, c0=centers.length?centers[0].y.rs:null;
+  const drifted=centers.length>=2&&c0!=null&&Math.abs(centers.at(-1).y.rs-c0)>3*Math.max(csd,0.03);
+  const resultCell=(r,k)=>{
+    const dis=r.status==='failed'&&k!=='p';
+    return `<td>${inp(`runs.${S.runs.indexOf(r)}.y.${k}`,r.y&&r.y[k]!=null?r.y[k]:'',{type:'number',num:1,rr:1,cls:'cell num',step:'any',dis})}</td>`;
+  };
+  return head('Optimization Rounds','Learn from the results, then choose the next runs. Repeats until the best setting is found.')+
+  how('What happens inside each round',`<ol>
+   <li><b>Clean the data:</b> record what was actually run; mark failed runs (e.g. overpressure) so the model learns where it cannot go; check the center repeat for drift.</li>
+   <li><b>Score:</b> every run gets its combined 0–1 score from step 2.</li>
+   <li><b>Fit the Guesser</b> (Gaussian process): it learns a prediction ± uncertainty for every untested setting, how sensitive the result is to each parameter, and how noisy the lab is.</li>
+   <li><b>Score every settable candidate</b> (thousands) with <b>Expected Improvement</b>: how much better than the current best could this run be, on average? High where the prediction is good (exploit) or where the model is unsure (explore). Candidates predicted to break the pressure limit are removed.</li>
+   <li><b>Pick a batch that is not clones:</b> after picking the best candidate the app pretends its prediction came true (“kriging believer”), so the next pick goes elsewhere.</li>
+   <li><b>Explain &amp; check stop:</b> each suggestion says why it was chosen. Once a run passes every limit and the possible gain has been tiny for 2 rounds, the app recommends moving on.</li></ol>`)+
+  `<div class="kpis">
+    <div class="kpi"><div class="k">Runs used</div><div class="v">${used} / ${d.budget}</div><div class="bar"><i style="width:${Math.min(100,used/d.budget*100)}%"></i></div></div>
+    <div class="kpi"><div class="k">Rounds</div><div class="v">${S.round}</div><div class="s">after the starting runs</div></div>
+    <div class="kpi"><div class="k">Best combined score</div><div class="v">${best?fmt(best.s,2):'–'}</div><div class="s">${best?`run ${best.r.id}`:'no results yet'}</div></div>
+    <div class="kpi"><div class="k">Best run passing all limits</div><div class="v">${bestP?'Run '+bestP.r.id:'None yet'}</div><div class="s">${bestP?`resolution ${fmt(bestP.r.y.rs)} · ${fmt(bestP.r.y.rt,1)} min`:'keep optimizing'}</div></div>
+  </div>
+  ${stop==='met'?`<div class="alert a-ok"><span><b>Stop recommended:</b> a run passes every limit and the last 2 analyses found almost nothing better to try. Proceed to confirm the optimum.</span></div>`:''}
+  ${stop==='budget'?`<div class="alert a-warn"><span><b>Run budget reached.</b> Proceed with the best run so far, or raise the budget in step 4.</span></div>`:''}
+  ${drifted?`<div class="alert a-warn"><span><b>Possible drift:</b> the latest center repeat differs from the first by more than 3× the noise. Check column, mobile phase and temperature before trusting new results.</span></div>`:''}
+  <div class="card"><div class="spread"><h3>Runs by round</h3><div class="tabs" style="margin:0">${rounds.map(r=>`<button class="tab ${r===vr?'on':''}" data-act="viewRound" data-arg="${r}">${r===0?'Starting runs':'Round '+r}</button>`).join('')}</div></div>
+   <p class="lead">Runs are set up and run in Empower; enter or upload the results here. Edit settings if what was run differs from the plan.</p>
+   <div class="tablewrap"><table class="t"><tr><th>Run</th><th>Type</th>${P.map(p=>`<th class="r">${esc(p.key==='B0'?'%B start':p.key==='tG'?'Grad. (min)':p.key==='T'?'Temp (°C)':p.key==='B'?'%B':p.name)}</th>`).join('')}<th>Resolution</th><th>Tailing</th><th>Run time</th><th>Pressure</th><th class="r">Score</th><th>Status</th><th>Check</th></tr>
+   ${list.map(r=>{const i=S.runs.indexOf(r);return `<tr><td>${r.id}</td><td>${srcLabel[r.src]||r.src}</td>
+     ${P.map(p=>`<td class="r">${r.status==='pending'?inp(`runs.${i}.x.${p.key}`,r.x[p.key],{type:'number',num:1,rr:1,cls:'cell num',step:p.step}):`<span class="mono">${r.x[p.key]}</span>`}</td>`).join('')}
+     ${['rs','tail','rt','p'].map(k=>resultCell(r,k)).join('')}
+     <td class="r mono">${r.y&&r.y.rs!=null?fmt(scoreOf(r.y),2):'–'}</td>
+     <td>${sel(`runs.${i}.status`,r.status,[['pending','Pending'],['done','Done'],['failed','Failed']],{cls:'cell',rr:1})}</td>
+     <td>${statusBadge(r)}${r.note?`<div class="small muted">${esc(r.note)}</div>`:''}</td></tr>`}).join('')}</table></div>
+   <div class="row" style="margin-top:12px">
+     <button class="btn" data-act="simulate" ${list.some(r=>r.status==='pending')?'':'disabled'}>Simulate lab results</button>
+     <button class="btn ghost" data-act="uploadResults">Upload results (CSV)</button>
+     <button class="btn ghost" data-act="downloadRound">Export run list</button>
+     <span class="small muted">Simulation stands in for real lab work in this prototype.</span></div></div>
+  <div class="card"><h3>Next suggestions</h3><p class="lead">${pendingNow?'Finish the pending runs first — the model learns from completed results.':doneCount<3?'At least 3 completed runs are needed.':'The app fits the model and proposes the next batch.'}</p>
+   <div class="row"><button class="btn" data-act="analyse" ${pendingNow||doneCount<3?'disabled':''}>Analyse results &amp; suggest next runs</button>
+   <span class="small muted">Batch size: ${d.perRound} + 1 center check (change in step 4)</span></div>
+   ${S.sugg?`<div class="tablewrap" style="margin-top:12px"><table class="t"><tr><th>#</th>${P.map(p=>`<th class="r">${esc(p.name)}</th>`).join('')}<th class="r">Predicted score</th><th class="r">Predicted resolution</th><th class="r">Chance of passing</th><th>Why suggested</th><th></th></tr>
+     ${S.sugg.map((s,i)=>`<tr><td>${i+1}</td>${P.map(p=>`<td class="r">${inp(`sugg.${i}.x.${p.key}`,s.x[p.key],{type:'number',num:1,cls:'cell num',step:p.step})}</td>`).join('')}
+       <td class="r mono">${fmt(s.mu,2)} ± ${fmt(s.sd,2)}</td><td class="r mono">${fmt(s.rs,2)} ± ${fmt(s.rsSd,2)}</td><td class="r mono">${Math.round(s.pass*100)} %</td>
+       <td><span class="badge ${s.reason==='Looks best'?'b-ok':'b-info'}">${s.reason}</span></td><td class="r"><button class="xbtn" data-act="dropSugg" data-arg="${i}" title="Drop">×</button></td></tr>`).join('')}
+     </table></div><div class="row" style="margin-top:12px"><button class="btn" data-act="sendRound" ${S.sugg.length?'':'disabled'}>Send to lab as Round ${S.round+1}</button><span class="small muted">You can edit any value before sending; the model learns from what is actually run.</span></div>`:''}
+   ${S.hist.length?`<div class="small muted" style="margin-top:10px">Last analysis: best possible gain (expected improvement, log-score units ≈ fraction of current best) ${fmt(S.hist.at(-1).maxEI,3)} · ${S.hist.length} analyses so far</div>`:''}</div>
+  <div class="split">
+   <div class="card"><h3>Progress</h3><p class="lead">Best critical-pair resolution found so far, after each round.</p>${lineChart(prog,{target:goal('rs')?.limit,ylabel:'Best resolution'})}</div>
+   <div class="card"><h3>Drift check (center repeats) ${tbd('Q11')}</h3><p class="lead">Same settings every time — results should stay flat.</p>
+    ${centers.length?`<table class="t"><tr><th>Run</th><th>Round</th><th class="r">Resolution</th><th class="r">Score</th></tr>${centers.map(r=>`<tr><td>${r.id}</td><td>${r.round}</td><td class="r mono">${fmt(r.y.rs)}</td><td class="r mono">${fmt(scoreOf(r.y),2)}</td></tr>`).join('')}</table>
+    <div class="small muted" style="margin-top:8px">Noise estimate (SD of resolution): ${fmt(csd,3)}</div>`:'<div class="empty">No center repeats completed yet</div>'}</div>
+  </div>`+footerNav();
+}
+
+/* ---- Step 6 ---- */
+function step6(){
+  const m=models();
+  if(!m) return head('Model Insights','')+`<div class="card"><div class="empty">At least 3 completed runs are needed before the model can be shown.</div></div>`+footerNav();
+  const P=m.P, imp=importance(m), b=bestRun(false), base=toU(b.r.x);
+  const respOpts=[['score','Combined score'],['rs','Resolution'],['tail','Tailing'],['rt','Run time']];
+  const gp=m[S.ins.resp], isS=S.ins.resp==='score';
+  const loo=gpLOO(gp).map((z,i)=>({obs:isS?Math.exp(z.obs):z.obs, pred:isS?Math.exp(z.pred):z.pred, id:m.done[i].id}));
+  const ss=loo.reduce((s,z)=>s+(z.obs-z.pred)**2,0), mu=mean(loo.map(z=>z.obs)), st=loo.reduce((s,z)=>s+(z.obs-mu)**2,0), r2=1-ss/(st||1);
+  const worst=[...loo].sort((a,b)=>Math.abs(b.obs-b.pred)-Math.abs(a.obs-a.pred)).slice(0,3);
+  const mx=Math.min(S.ins.mx,P.length-1), my=Math.min(S.ins.my,P.length-1)===mx?(mx+1)%P.length:Math.min(S.ins.my,P.length-1);
+  drawHeat('heat6',{m,i:mx,j:my,base,layer:S.ins.layer,runs:S.runs.filter(r=>r.status!=='pending'),thr:S.modr.thr});
+  const maxE=Math.max(...imp.map(z=>z.effect),1e-9);
+  return head('Model Insights','Can the model be trusted, and what has it learned? Look here between rounds.')+
+  how('How to read this page',`<ul><li><b>Predicted vs measured:</b> each run is hidden in turn and predicted from all the others (“leave-one-out”). Points near the diagonal mean the model has learned something real. A point far off may be an outlier — or a sign of something sharp near its settings, like a pH cliff.</li>
+   <li><b>Which parameters matter:</b> each parameter is slid across its range while the others stay at the best run; the bar shows how much the predicted score changes.</li>
+   <li><b>Maps:</b> pick any two parameters; the others are held at the best run (yellow dot). White dots are completed runs, red dots failed runs.</li></ul>`)+
+  `<div class="split">
+   <div class="card"><div class="spread"><h3>Predicted vs measured</h3>${sel('ins.resp',S.ins.resp,respOpts,{rr:1,cls:'cell'})}</div>
+    <p class="lead">R² = <b>${fmt(r2,2)}</b> over ${loo.length} completed runs ${r2>0.7?'— good agreement':r2>0.4?'— fair, keep collecting data':'— weak, the model is still guessing'}.</p>
+    ${scatterChart(loo,respOpts.find(o=>o[0]===S.ins.resp)[1])}
+    <div class="small muted">Largest misses: ${worst.map(w=>`run ${w.id} (measured ${fmt(w.obs)}, predicted ${fmt(w.pred)})`).join(' · ')}</div></div>
+   <div class="card"><h3>Which parameters matter most</h3><p class="lead">Change in predicted score when each parameter moves across its full range.</p>
+    <div class="bars">${imp.map(z=>`<div class="barrow"><span>${esc(z.p.name)}</span><div class="track"><div class="fill" style="width:${(z.effect/maxE*100).toFixed(0)}%"></div></div><span class="r mono">${fmt(z.effect,2)}</span></div>`).join('')}</div>
+    <p class="small muted">Length-scales (short = sensitive): ${imp.map(z=>`${z.p.key} ${fmt(z.ls,2)}`).join(' · ')}</p>
+    <div class="alert a-info"><span>Changing a goal or weight in step 2 re-scores every run immediately — no new experiments needed.</span></div></div>
+  </div>
+  <div class="card"><h3>Maps</h3><p class="lead">Others held at the best run: ${P.filter((_,k)=>k!==mx&&k!==my).map(p=>`${esc(p.name)} = ${b.r.x[p.key]}`).join(' · ')||'—'}</p>
+   <div class="mapwrap"><div><canvas id="heat6" class="heat"></canvas><div class="legend" id="heat6-lg"></div></div>
+   <div><div class="grid g2">
+     ${field('Horizontal axis',sel('ins.mx',mx,P.map((p,k)=>[k,p.name]),{rr:1,num:1}))}
+     ${field('Vertical axis',sel('ins.my',my,P.map((p,k)=>[k,p.name]),{rr:1,num:1}))}</div>
+     <div style="margin-top:12px" class="pillset">${[['score','Predicted score'],['sd','Uncertainty'],['rs','Predicted resolution'],['pass','Chance of passing']].map(([v,l])=>`<button data-act="insLayer" data-arg="${v}" class="${S.ins.layer===v?'on':''}">${l}</button>`).join('')}</div>
+     <p class="small muted" style="margin-top:12px">${{score:'Darker = better predicted score.',sd:'Darker = the model is less sure. Large unsure areas are worth exploring.',rs:'Darker = higher predicted critical-pair resolution.',pass:'Chance that every must-pass and safety limit is met. Green squares reach the MODR threshold set in step 8 ('+Math.round(S.modr.thr*100)+' %). This map is the starting point for the MODR.'}[S.ins.layer]}</p>
+   </div></div></div>`+footerNav();
+}
+
+/* ---- Step 7 ---- */
+function step7(){
+  const m=models(), P=act();
+  if(!S.confirm.x){const b=bestRun(true)||bestRun(false);if(b)S.confirm.x={...b.r.x}}
+  if(!m||!S.confirm.x) return head('Confirm Optimum','')+`<div class="card"><div class="empty">Complete the optimization rounds first.</div></div>`+footerNav();
+  const u=toU(S.confirm.x), pr={score:gpPred(m.score,u),rs:gpPred(m.rs,u),tail:gpPred(m.tail,u),rt:gpPred(m.rt,u),p:m.p?gpPred(m.p,u):null}, pp=pPass(m,u);
+  const reps=S.runs.filter(r=>r.src==='confirm'&&xKey(r.x)===xKey(S.confirm.x)&&r.status!=='pending');
+  const stat=k=>{const v=reps.filter(r=>r.y&&r.y[k]!=null).map(r=>r.y[k]);if(!v.length)return null;const mu=mean(v),sd=Math.sqrt(variance(v));return {mu,sd,rsd:mu?sd/mu*100:0}};
+  const L=reps.length>0;
+  return head('Confirm Optimum','Does the best setting really work in the lab? Replicates prove it.')+
+  how('How this step works',`<p>A predicted best is not a method until it has been run and proven. The scientist picks the final setting (the app proposes the best passing run), runs replicates, and compares predicted with measured. Replicates also give precision (%RSD).</p><p>If the replicates fail, the project goes back to the optimization rounds.</p>`)+
+  `<div class="split"><div class="card"><h3>Setting to confirm</h3><p class="lead">Proposed: the best run that passes every limit. You can change it.</p>
+    <table class="t"><tr><th>Parameter</th><th class="r">Value</th></tr>${P.map(p=>`<tr><td>${esc(fmtP(p))}</td><td class="r">${inp(`confirm.x.${p.key}`,S.confirm.x[p.key],{type:'number',num:1,rr:1,cls:'cell num',step:p.step,dis:L&&S.confirm.status==='pass'})}</td></tr>`).join('')}</table>
+    <div class="row" style="margin-top:12px">${field('Replicates',inp('confirm.reps',S.confirm.reps,{type:'number',num:1,rr:1,min:2,max:6,step:1,cls:'num'}))}
+     <div style="padding-top:18px" class="row"><button class="btn" data-act="simConfirm">Simulate replicate runs</button><button class="btn ghost" data-act="useBest">Reset to best run</button></div></div></div>
+   <div class="card"><h3>Predicted vs measured</h3><p class="lead">Model prediction at this setting: <b>${Math.round(pp*100)} %</b> chance of passing every limit.</p>
+    <table class="t"><tr><th>Result</th><th class="r">Predicted</th><th class="r">Measured mean</th><th class="r">%RSD</th><th>Limit</th></tr>
+    ${['rs','tail','rt','p'].map(k=>{const g=goal(k),s=stat(k),q=pr[k];return `<tr><td>${RESULTS[k].name}</td><td class="r mono">${q?fmt(q.mu,RESULTS[k].dec)+' ± '+fmt(q.sdObs,RESULTS[k].dec):'–'}</td><td class="r mono">${s?fmt(s.mu,RESULTS[k].dec):'–'}</td><td class="r mono">${s?fmt(s.rsd,1):'–'}</td><td class="small">${g&&g.role!=='prefer'?(g.dir==='ge'?'≥ ':'≤ ')+g.limit:'prefer '+(g&&g.dir==='ge'?'higher':'lower')}</td></tr>`}).join('')}</table>
+    ${reps.length?`<div class="tablewrap" style="margin-top:10px"><table class="t"><tr><th>Replicate run</th><th class="r">Resolution</th><th class="r">Tailing</th><th class="r">Run time</th><th>Check</th></tr>${reps.map(r=>`<tr><td>${r.id}</td><td class="r mono">${fmt(r.y?.rs)}</td><td class="r mono">${fmt(r.y?.tail)}</td><td class="r mono">${fmt(r.y?.rt,1)}</td><td>${statusBadge(r)}</td></tr>`).join('')}</table></div>`:''}
+    ${S.confirm.status==='pass'?'<div class="alert a-ok"><span><b>Confirmed.</b> Every replicate passes. Proceed to map the safe zone around this setting.</span></div>':''}
+    ${S.confirm.status==='fail'?'<div class="alert a-bad"><span><b>Not confirmed.</b> At least one replicate fails a limit. Go back to the rounds — these results are already in the model.</span></div><button class="btn ghost" data-act="backToRounds">← Back to Optimization Rounds</button>':''}
+   </div></div>`+footerNav();
+}
+
+/* ---- Step 8 ---- */
+function step8(){
+  const m=models(), P=act(), md=S.modr;
+  if(!m||!S.confirm.x) return head('Safe Zone (MODR)','')+`<div class="card"><div class="empty">Confirm the optimum first.</div></div>`+footerNav();
+  const edges=S.runs.filter(r=>r.src==='edge'), b=md.box;
+  const imp=importance(m), i1=imp[0]?.j??0, i2=imp[1]?.j??(P.length>1?1:0);
+  const mx=Math.min(md.mx,P.length-1), my=Math.min(md.my,P.length-1)===mx?(mx+1)%P.length:Math.min(md.my,P.length-1);
+  let body='';
+  if(md.tab==='8a'){
+    body=`<div class="card"><h3>8a · Map the edges</h3><p class="lead">The optimization rounds concentrated runs near the best point, so the edges of the good region are under-tested. These runs reduce uncertainty exactly where “pass” turns into “fail”.</p>
+     <div class="row">${field('Edge runs to add',inp('modr.nEdge',md.nEdge,{type:'number',num:1,rr:1,min:1,max:12,step:1,cls:'num'}))}
+     <div style="padding-top:18px" class="row"><button class="btn" data-act="suggestEdges">Suggest edge runs</button><button class="btn ghost" data-act="simEdges" ${edges.some(r=>r.status==='pending')?'':'disabled'}>Simulate lab results</button></div></div>
+     ${edges.length?`<div class="tablewrap" style="margin-top:12px"><table class="t"><tr><th>Run</th>${P.map(p=>`<th class="r">${esc(p.name)}</th>`).join('')}<th class="r">Resolution</th><th class="r">Tailing</th><th>Check</th></tr>
+      ${edges.map(r=>`<tr><td>${r.id}</td>${P.map(p=>`<td class="r mono">${r.x[p.key]}</td>`).join('')}<td class="r mono">${fmt(r.y?.rs)}</td><td class="r mono">${fmt(r.y?.tail)}</td><td>${statusBadge(r)}</td></tr>`).join('')}</table></div>`:''}
+     <p class="small muted" style="margin-top:10px">How they are chosen: candidates near the optimum are scored by 4·p·(1−p), where p is the predicted chance of passing — highest where the model is closest to a coin flip — and spread apart so they do not cluster.</p></div>`;
+  } else if(md.tab==='8b'){
+    if(b&&b.ok) drawHeat('heat8',{m,i:mx,j:my,base:toU(S.confirm.x),layer:'pass',box:b,thr:md.thr,runs:S.runs.filter(r=>r.status!=='pending')});
+    body=`<div class="card"><h3>8b · Draw the MODR ${tbd('Q1')}</h3><p class="lead">Region where every must-pass and safety limit is met with at least the chosen probability, reported as simple min–max ranges.</p>
+     <div class="row" style="align-items:flex-end"><div class="field" style="width:280px"><label>Probability threshold: <b>${Math.round(md.thr*100)} %</b></label><input type="range" min="0.8" max="0.99" step="0.01" value="${md.thr}" data-bind="modr.thr" data-num data-rr></div>
+     <button class="btn" data-act="calcBox">${b?'Recalculate':'Calculate'} MODR</button></div>
+     ${b&&!b.ok?`<div class="alert a-bad"><span>${esc(b.reason)}</span></div>`:''}
+     ${b&&b.ok?`<div class="split" style="margin-top:14px"><div><table class="t"><tr><th>Parameter</th><th class="r">Optimum</th><th class="r">MODR low</th><th class="r">MODR high</th><th class="r">Width (% of search range)</th></tr>
+       ${b.ranges.map((r,j)=>`<tr><td>${esc(fmtP(P[j]))}</td><td class="r mono">${r.opt}</td><td class="r mono"><b>${r.lo}</b></td><td class="r mono"><b>${r.hi}</b></td><td class="r mono">${r.pct} %</td></tr>`).join('')}</table>
+       <p class="small muted" style="margin-top:10px">The largest rectangle found by growing outwards from the confirmed optimum one step at a time, checked on a ${P.length<=5?3:2}-level grid of every parameter. SOPs need min–max ranges, so the true (curved) region is shown on the map, and the rectangle sits inside it.</p></div>
+       <div><canvas id="heat8" class="heat"></canvas><div class="legend" id="heat8-lg"></div>
+       <div class="grid g2" style="margin-top:8px">${field('Horizontal',sel('modr.mx',mx,P.map((p,k)=>[k,p.name]),{rr:1,num:1}))}${field('Vertical',sel('modr.my',my,P.map((p,k)=>[k,p.name]),{rr:1,num:1}))}</div>
+       <p class="small muted">Colour = chance of passing; green squares reach the threshold; red dashed box = MODR; yellow = optimum.</p></div></div>`:''}</div>`;
+  } else {
+    body=`<div class="card"><h3>8c · Verify the corners ${tbd('Q2')}</h3><p class="lead">A few runs at the corners of the proposed MODR prove that the method still passes there. Corners of the two most influential parameters (${esc(P[i1].name)}, ${esc(P[i2]?.name||'')}) plus the all-low and all-high corners.</p>
+     ${!b||!b.ok?'<div class="alert a-warn"><span>Draw the MODR in 8b first.</span></div>':`<div class="row"><button class="btn" data-act="makeCorners">${md.verify.length?'Rebuild':'Create'} corner runs</button><button class="btn ghost" data-act="simCorners" ${md.verify.some(v=>v.status==='pending')?'':'disabled'}>Simulate lab results</button></div>`}
+     ${md.verify.length?`<div class="tablewrap" style="margin-top:12px"><table class="t"><tr><th>#</th>${P.map(p=>`<th class="r">${esc(p.name)}</th>`).join('')}<th class="r">Resolution</th><th class="r">Tailing</th><th>Check</th></tr>
+      ${md.verify.map((v,i)=>`<tr><td>${i+1}</td>${P.map(p=>`<td class="r mono">${v.x[p.key]}</td>`).join('')}<td class="r mono">${fmt(v.y?.rs)}</td><td class="r mono">${fmt(v.y?.tail)}</td><td>${statusBadge(v)}</td></tr>`).join('')}</table></div>`:''}
+     ${md.verified===true?'<div class="alert a-ok"><span><b>MODR verified.</b> Every corner run passes. Proceed to the report.</span></div>':''}
+     ${md.verified===false?`<div class="alert a-bad"><span><b>A corner failed.</b> The MODR is too wide. Tightening raises the probability threshold by 2 % and redraws it; the failed result is already in the model.</span></div><button class="btn ghost" data-act="tighten">Tighten MODR and rebuild corners</button>`:''}</div>`;
+  }
+  return head('Safe Zone (MODR)','How far can the settings drift and still pass? This is the main output.')+
+  how('Why this phase is needed',`<p>Bayesian optimization is built to find the single best setting fast, so it keeps testing near it. The MODR asks a different question — how far can settings drift and still pass? — so the model must also be accurate at the <b>edges</b> of the good region. This phase adds a few targeted runs there, draws the region, then proves its corners.</p>`)+
+  `<div class="tabs">${[['8a','8a · Map the edges'],['8b','8b · Draw MODR'],['8c','8c · Verify corners']].map(([t,l])=>`<button class="tab ${md.tab===t?'on':''}" data-act="modrTab" data-arg="${t}">${l}</button>`).join('')}</div>`+body+footerNav();
+}
+
+/* ---- Step 9 ---- */
+function step9(){
+  const P=act(), b=S.modr.box, used=S.runs.length, conf=S.runs.filter(r=>r.src==='confirm'&&r.status!=='pending');
+  const bySrc=k=>S.runs.filter(r=>r.src===k).length;
+  const openIds=Object.keys(OPEN);
+  return head('Report','Everything that goes on record.')+
+  `<div class="kpis">
+   <div class="kpi"><div class="k">Runs used (total)</div><div class="v">${used}</div><div class="s">optimization ${optRuns()} / ${S.design.budget} budget · start ${bySrc('start')+bySrc('import')} · center ${bySrc('center')} · suggested ${bySrc('suggested')} · confirm ${bySrc('confirm')} · MODR ${bySrc('edge')+bySrc('verify')}</div></div>
+   <div class="kpi"><div class="k">Vs typical approach ${tbd('Q12')}</div><div class="v">—</div><div class="s">baseline from historical data</div></div>
+   <div class="kpi"><div class="k">Optimum confirmed</div><div class="v">${S.confirm.status==='pass'?'Yes':'No'}</div><div class="s">${conf.length} replicates</div></div>
+   <div class="kpi"><div class="k">MODR</div><div class="v">${b&&b.ok?(S.modr.verified?'Verified':'Drawn'):'—'}</div><div class="s">${b&&b.ok?Math.round(b.thr*100)+' % probability':''}</div></div></div>
+  <div class="card"><h3>Method</h3><table class="t">
+   ${[['Product',S.ctx.product],['Test',S.ctx.test],['Mode',S.mode==='gradient'?'Gradient':'Isocratic'],['Column',S.ctx.column+' ('+S.ctx.columnId+')'],['Mobile phases',S.ctx.mpA+' / '+S.ctx.mpB],['Detection',S.ctx.wavelength],['Sample',S.ctx.sample],['Peak identification',S.ctx.peakId]].map(([k,v])=>`<tr><td class="muted" style="width:220px">${k}</td><td>${esc(v)}</td></tr>`).join('')}</table></div>
+  <div class="card"><h3>Final settings and operable region</h3><table class="t"><tr><th>Parameter</th><th class="r">Search range</th><th class="r">Final setting</th><th class="r">MODR</th></tr>
+   ${P.map((p,j)=>`<tr><td>${esc(fmtP(p))}</td><td class="r mono">${p.lo} – ${p.hi}</td><td class="r mono"><b>${S.confirm.x?S.confirm.x[p.key]:'–'}</b></td><td class="r mono">${b&&b.ok?b.ranges[j].lo+' – '+b.ranges[j].hi:'–'}</td></tr>`).join('')}
+   ${S.params.filter(p=>!p.on).map(p=>`<tr><td class="muted">${esc(fmtP(p))}</td><td class="r muted">fixed</td><td class="r mono">${fixedValue(p)}</td><td class="r muted">fixed</td></tr>`).join('')}</table></div>
+  <div class="card"><h3>Acceptance criteria</h3><table class="t"><tr><th>Result</th><th>Role</th><th>Limit</th></tr>${S.goals.map(g=>`<tr><td>${RESULTS[g.key].name}</td><td>${{must:'Must pass',prefer:'Prefer',safety:'Safety limit'}[g.role]}</td><td>${g.role==='prefer'?(g.dir==='ge'?'higher is better':'lower is better'):(g.dir==='ge'?'≥ ':'≤ ')+g.limit+(RESULTS[g.key].unit?' '+RESULTS[g.key].unit:'')}</td></tr>`).join('')}</table></div>
+  <div class="card"><h3>Run log</h3><div class="tablewrap"><table class="t"><tr><th>Run</th><th>Round</th><th>Type</th>${P.map(p=>`<th class="r">${esc(p.key)}</th>`).join('')}<th class="r">Rs</th><th class="r">Tail</th><th class="r">Time</th><th class="r">Pressure</th><th class="r">Score</th><th>Check</th></tr>
+   ${S.runs.map(r=>`<tr><td>${r.id}</td><td>${r.round}</td><td>${srcLabel[r.src]||r.src}</td>${P.map(p=>`<td class="r mono">${r.x[p.key]}</td>`).join('')}<td class="r mono">${fmt(r.y?.rs)}</td><td class="r mono">${fmt(r.y?.tail)}</td><td class="r mono">${fmt(r.y?.rt,1)}</td><td class="r mono">${fmt(r.y?.p,0)}</td><td class="r mono">${r.y&&r.y.rs!=null?fmt(scoreOf(r.y),2):'–'}</td><td>${statusBadge(r)}</td></tr>`).join('')}</table></div></div>
+  <div class="card"><h3>Open items carried in this report</h3><p class="lead">Defaults used where the answer is not known yet.</p><table class="t"><tr><th>ID</th><th>Question</th></tr>${openIds.map(id=>`<tr><td>${tbd(id)}</td><td>${esc(OPEN[id])}</td></tr>`).join('')}</table></div>
+  <div class="row noprint"><button class="btn" data-act="exportCSV">Export runs (CSV)</button><button class="btn ghost" data-act="exportJSON">Export project (JSON)</button></div>`+footerNav();
+}
+
+/* =========================================================================
+   11. MODALS, SIDEBAR, RENDER LOOP
+   ========================================================================= */
+function modalMode(){
+  const c=S.modeChoice||'gradient';
+  const iso=`<svg viewBox="0 0 240 90"><line x1="20" y1="28" x2="220" y2="28" stroke="#6b6f82" stroke-dasharray="5 4"/><path d="M20 76 H60 Q66 50 72 76 H110 Q116 52 122 76 H160 Q166 50 172 76 H220" fill="none" stroke="#4c48f7" stroke-width="2"/></svg>`;
+  const gra=`<svg viewBox="0 0 240 90"><path d="M20 62 L60 58 L220 18" fill="none" stroke="#6b6f82" stroke-dasharray="5 4"/><path d="M20 76 H80 Q86 60 92 76 H140 Q146 48 152 76 H220" fill="none" stroke="#4c48f7" stroke-width="2"/></svg>`;
+  return `<div class="modalback"><div class="modal" role="dialog" aria-modal="true"><div class="mh"><div><div class="eyebrow">New project</div><h2>Select chromatography mode</h2></div><button class="xbtn" style="color:#fff" data-act="closeModal">×</button></div>
+   <div class="mb"><p style="margin-top:0;color:#4b5068">This decides which parameters are offered in step 3.</p><div class="choice">
+    <button class="${c==='isocratic'?'on':''}" data-act="pickMode" data-arg="isocratic">${iso}<b>Isocratic</b><div class="s">Constant mobile phase</div><p>Composition stays constant; robust for analytes with similar retention. Parameters: %B, temperature, pH…</p></button>
+    <button class="${c==='gradient'?'on':''}" data-act="pickMode" data-arg="gradient">${gra}<b>Gradient</b><div class="s">Variable mobile phase</div><p>Composition changes during the run; separates analytes with widely different retention. Parameters: starting %B, gradient time, temperature, pH…</p></button>
+   </div></div><div class="mf"><button class="btn ghost" data-act="closeModal">Cancel</button><button class="btn" data-act="startProject">Proceed →</button></div></div></div>`;
+}
+function modalExport(){
+  return `<div class="modalback"><div class="modal" role="dialog" aria-modal="true"><div class="mh"><div><div class="eyebrow">Export</div><h2>${esc(exportData.name)}</h2></div><button class="xbtn" style="color:#fff" data-act="closeModal" aria-label="Close">×</button></div>
+   <div class="mb"><p class="small muted" style="margin-top:0">Copy this into Excel or a text file.</p>
+   <textarea id="exportText" readonly rows="14" style="font-family:ui-monospace,Consolas,monospace;font-size:12px;white-space:pre">${esc(exportData.text)}</textarea></div>
+   <div class="mf"><button class="btn" data-act="copyExport">Copy to clipboard</button></div></div></div>`;
+}
+function modalHelp(){
+  const G=[['CPP (critical procedure parameter)','A setting that affects the result, e.g. pH, temperature, gradient time. The knobs.'],
+    ['CPA / result','What is measured after a run, e.g. resolution, tailing, run time.'],
+    ['Desirability score','Turns each result into 0–1 and combines them into one number the optimizer maximizes.'],
+    ['Gaussian process (the Guesser)','A model that predicts the result at any untested setting, with an uncertainty band.'],
+    ['Expected improvement (the Chooser)','Scores each possible next run by how much better than the current best it could be, on average — high where the prediction is good or the model is unsure.'],
+    ['Latin hypercube','A way to spread starting runs evenly so no area of the search space is missed.'],
+    ['Center repeat','The same middle setting run several times to measure lab noise and detect drift.'],
+    ['MODR','Method operable design region: the ranges in which the method passes every limit with high probability (ICH Q14).'],
+    ['Simulated lab','In this prototype, results come from a virtual HPLC with a hidden optimum instead of real experiments.']];
+  return `<div class="modalback"><div class="modal"><div class="mh"><div><div class="eyebrow">Help</div><h2>Glossary</h2></div><button class="xbtn" style="color:#fff" data-act="closeModal">×</button></div>
+   <div class="mb"><dl class="gloss">${G.map(([t,d])=>`<dt>${t}</dt><dd>${d}</dd>`).join('')}</dl></div></div></div>`;
+}
+function sidebar(){
+  if(S.view!=='steps') return '';
+  let out='', ph='';
+  for(const s of STEPS){
+    if(s.phase!==ph){ph=s.phase;out+=`<div class="phase">${esc(ph)}</div>`}
+    const cls=[s.n===S.step?'active':'',S.done[s.n]&&s.n!==S.step?'done':''].join(' ');
+    out+=`<button class="stepbtn ${cls}" data-act="go" data-arg="${s.n}" ${s.n>S.maxStep?'disabled':''}><span class="num">${S.done[s.n]&&s.n!==S.step?'✓':s.n}</span>${esc(s.name)}</button>`;
+  }
+  const used=optRuns(), bud=S.design.budget||1, extra=S.runs.length-used;
+  out+=`<div class="sidefoot">Optimization runs: <b>${used} / ${bud}</b>${extra?`<br>+ ${extra} confirm / MODR runs`:''}<div class="meter"><i style="width:${Math.min(100,used/bud*100)}%"></i></div><div style="margin-top:10px">${esc(S.ctx.product)} · ${S.mode==='gradient'?'Gradient':'Isocratic'}</div></div>`;
+  return out;
+}
+function render(){
+  after.length=0;
+  const side=document.getElementById('side'), main=document.getElementById('main');
+  const steps=S.view==='steps'&&S.started;
+  side.style.display=steps?'block':'none';
+  main.className=steps?'':'full';
+  side.innerHTML=sidebar();
+  main.innerHTML = !steps ? viewProjects() : [step1,step2,step3,step4,step5,step6,step7,step8,step9][S.step-1]();
+  document.getElementById('modal').innerHTML = modal==='mode'?modalMode():modal==='help'?modalHelp():modal==='export'&&exportData?modalExport():'';
+  for(const f of after) f();
+  try{localStorage.setItem('bmo-proto-v1',JSON.stringify(S))}catch(e){}
+}
+
+/* =========================================================================
+   12. EVENTS
+   ========================================================================= */
+function setPath(path,val){
+  const ks=path.split('.'), last=ks.pop();
+  let o=S; for(const k of ks){ if(o[k]==null) o[k]={}; o=o[k]; }
+  o[last]=val;
+}
+function readEl(el){
+  if(el.type==='checkbox') return el.checked;
+  if(el.dataset.num!==undefined){const v=parseFloat(el.value);return isNaN(v)?null:v}
+  return el.value;
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-act]'); if(!a||a.disabled) return;
+  const f=ACT[a.dataset.act]; if(f){e.preventDefault();f(a.dataset.arg,a)}
+});
+document.addEventListener('input',e=>{
+  const el=e.target; if(!el.dataset||!el.dataset.bind) return;
+  setPath(el.dataset.bind,readEl(el));
+});
+document.addEventListener('change',e=>{
+  const el=e.target; if(!el.dataset||!el.dataset.bind) return;
+  setPath(el.dataset.bind,readEl(el));
+  const b=el.dataset.bind;
+  if(/^runs\.\d+\.status$/.test(b)){const r=S.runs[+b.split('.')[1]]; if(r.status!=='pending'&&!r.y) r.y={}; }
+  if(/^runs\.\d+\.y\./.test(b)){const r=S.runs[+b.split('.')[1]]; if(r.status==='pending'&&r.y&&r.y.rs!=null&&r.y.tail!=null&&r.y.rt!=null&&r.y.p!=null) r.status='done'; }
+  if(/^runs\.\d+\.x\./.test(b)||/^sugg\.\d+\.x\./.test(b)||/^confirm\.x\./.test(b)){
+    const p=S.params.find(q=>q.key===b.split('.').pop()); const obj=b.startsWith('confirm')?S.confirm.x:b.startsWith('sugg')?S.sugg[+b.split('.')[1]].x:S.runs[+b.split('.')[1]].x;
+    if(p&&obj[p.key]!=null) obj[p.key]=snapVal(p,obj[p.key]);
+    if(b.startsWith('confirm')){S.confirm.status=null}
+  }
+  if(b.startsWith('params.')||b.startsWith('design.method')){S.design.generated=S.runs.length>0&&!b.startsWith('design.method')?S.design.generated:false; if(b.startsWith('params.')&&!isLocked()){S.runs=[];S.design.generated=false}}
+  if(b==='modr.thr'){S.modr.box=null;S.modr.verify=[];S.modr.verified=null}
+  if(el.dataset.rr!==undefined) render();
+});
+
+/* restore a saved session if there is one */
+try{const saved=JSON.parse(localStorage.getItem('bmo-proto-v1')||'null');if(saved&&saved.ctx&&saved.goals)S=Object.assign(makeState(),saved)}catch(e){}
+render();
+</script>
+
+
+</body></html>

@@ -1,0 +1,35 @@
+repeat 1/30: first good run at 17
+repeat 2/30: first good run at 11
+repeat 3/30: first good run at 17
+repeat 4/30: first good run at 8
+repeat 5/30: first good run at 17
+repeat 6/30: first good run at 11
+repeat 7/30: first good run at 17
+repeat 8/30: first good run at 17
+repeat 9/30: first good run at 11
+repeat 10/30: first good run at 11
+repeat 11/30: first good run at 11
+repeat 12/30: first good run at 11
+repeat 13/30: first good run at 11
+repeat 14/30: first good run at 5
+repeat 15/30: first good run at 17
+repeat 16/30: first good run at 17
+repeat 17/30: first good run at 11
+repeat 18/30: first good run at 11
+repeat 19/30: first good run at 5
+repeat 20/30: first good run at 14
+repeat 21/30: first good run at 17
+repeat 22/30: first good run at 11
+repeat 23/30: first good run at 11
+repeat 24/30: first good run at 5
+repeat 25/30: first good run at 11
+repeat 26/30: first good run at 11
+repeat 27/30: first good run at 8
+repeat 28/30: first good run at 14
+repeat 29/30: first good run at 11
+repeat 30/30: first good run at 17
+dixon: 40 real runs, 4 good; budget 20; 30 repeats, 5 fff starts, variant base, batch 3
+starts already contained a good run: 10%
+v1       median runs to first good run 11.0 | within 8: 17% | within 12: 63% | within 20: 100%
+random   median runs to first good run 7.0 | within 8: 61% | within 12: 78% | within 20: 95%
+v1 per repeat: [17, 11, 17, 8, 17, 11, 17, 17, 11, 11, 11, 11, 11, 5, 17, 17, 11, 11, 5, 14, 17, 11, 11, 5, 11, 11, 8, 14, 11, 17]

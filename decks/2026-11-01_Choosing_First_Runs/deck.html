@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bayesian Findings Deck</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root { --bg:#f5f6f3; --surface:#fff; --fg:#1d2421; --muted:#56605b; --line:#d9ddd9; --accent:#0f7a6b; --accent2:#b0651b; --soft:#eef3f1;
+  --display:"Newsreader",Georgia,serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace; color-scheme:light; }
+* { box-sizing:border-box }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 var(--body); }
+.app { display:grid; grid-template-columns:300px 1fr; min-height:100vh; }
+nav { position:sticky; top:0; height:100vh; overflow:auto; background:var(--surface); border-right:1px solid var(--line); padding:18px 12px; }
+nav h1 { font:600 17px/1.25 var(--display); margin:0 6px 12px; }
+nav ol { list-style:none; margin:0; padding:0; }
+nav a { display:flex; gap:8px; padding:6px 8px; border-radius:6px; color:var(--fg); text-decoration:none; font-size:13px; line-height:1.3; }
+nav a span { font:500 11px var(--mono); color:var(--muted); min-width:20px; padding-top:1px; }
+nav a:hover { background:var(--soft); } nav a.on { background:var(--accent); color:#fff; } nav a.on span { color:#d8efe9; }
+.tools { display:flex; gap:6px; flex-wrap:wrap; margin:0 6px 14px; }
+button { font:500 12px var(--body); border:1px solid var(--line); background:var(--surface); color:var(--fg); border-radius:6px; padding:5px 9px; cursor:pointer; }
+button:hover { border-color:var(--accent); }
+main { padding:28px max(16px,3vw) 80px; max-width:1180px; width:100%; }
+.slide { display:none; background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:28px 32px; margin-bottom:24px; }
+.slide.show { display:block; } body.all .slide { display:block; }
+.eyebrow { font:500 12px var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-bottom:6px; }
+.num { font:500 11px var(--mono); color:var(--accent2); }
+.slide h2 { font:600 clamp(22px,2.6vw,30px)/1.15 var(--display); margin:4px 0 6px; text-wrap:balance; }
+.sub { color:var(--muted); margin:0 0 18px; font-size:15px; }
+.content table { border-collapse:collapse; width:100%; font-size:13px; margin:8px 0 14px; display:block; overflow-x:auto; }
+.content th, .content td { text-align:left; padding:6px 9px; border-bottom:1px solid var(--line); vertical-align:top; }
+.content th { font:500 11px var(--mono); text-transform:uppercase; letter-spacing:.03em; color:var(--muted); background:var(--soft); }
+.content p { margin:6px 0; }
+.callout { border-left:3px solid var(--accent); background:var(--soft); padding:7px 12px; border-radius:0 6px 6px 0; }
+.design { display:none; font-size:12px; color:var(--muted); font-style:italic; border:1px dashed var(--line); padding:6px 10px; border-radius:6px; }
+body.design-on .design { display:block; }
+.chart { position:relative; height:320px; margin:10px 0 4px; }
+.sources { font:12px var(--mono); color:var(--muted); border-top:1px solid var(--line); padding-top:8px; margin-top:14px; }
+details { margin-top:10px; } summary { cursor:pointer; font-weight:500; color:var(--accent); font-size:13px; }
+details.notes p { background:#fbf7f1; border:1px solid #efe2cf; padding:10px 12px; border-radius:6px; font-size:14px; }
+.pager { position:fixed; right:20px; bottom:18px; display:flex; gap:8px; align-items:center; background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:6px 8px; box-shadow:0 2px 8px rgba(0,0,0,.06); }
+.pager span { font:12px var(--mono); color:var(--muted); min-width:56px; text-align:center; }
+.guide { font-size:13px; }
+@media (max-width:820px) { .app { grid-template-columns:1fr; } nav { position:static; height:auto; max-height:40vh; } .slide { padding:18px; } }
+</style></head>
+<body><div class="app">
+<nav aria-label="Slides"><h1>Choosing the First Runs for Bayesian HPLC Method Optimization</h1>
+<div class="tools"><button id="all">Show all slides</button><button id="dn">Design notes</button><button id="gd">Generator guide</button></div>
+<ol><li><a href="#s1" data-n="1"><span>1</span>Choosing the First Runs for Bayesian HPLC Method Optimization</a></li><li><a href="#s2" data-n="2"><span>2</span>The Process in Two Stages</a></li><li><a href="#s3" data-n="3"><span>3</span>How the Bayesian Loop Works</a></li><li><a href="#s4" data-n="4"><span>4</span>What Makes a Good Start</a></li><li><a href="#s5" data-n="5"><span>5</span>Our Rule: LHS or FFF</a></li><li><a href="#s6" data-n="6"><span>6</span>LHS in Practice: An Example</a></li><li><a href="#s7" data-n="7"><span>7</span>Which LHS? Centred Maximin LHS</a></li><li><a href="#s8" data-n="8"><span>8</span>FFF in Practice: An Example</a></li><li><a href="#s9" data-n="9"><span>9</span>How Many Starting Runs?</a></li><li><a href="#s10" data-n="10"><span>10</span>Why Not Classic DOE Designs?</a></li><li><a href="#s11" data-n="11"><span>11</span>What Real Studies Achieved</a></li><li><a href="#s12" data-n="12"><span>12</span>Summary: How We Choose the First Runs</a></li><li><a href="#s13" data-n="13"><span>13</span>Next Steps</a></li><li><a href="#s14" data-n="14"><span>14</span>References</a></li></ol></nav>
+<main><section class="slide" id="guide"><div class="num">For the deck generator</div><h2>Instructions and source codes</h2><div class="content guide"><h2>Instructions for the deck generator (read first)</h2>
+<p>Use this file with the reference deck <code>AAP_SpaceFilling_Design</code> (PowerPoint). Build one slide for each <code>## Slide N</code>.</p>
+<p><strong>Look and layout</strong>
+- Copy the reference deck's slide master, colours, fonts, header band ("Advanced Analytical Program · Bayesian Method Optimization") and footer style. Widescreen 16:9.
+- One message per slide: the <strong>title</strong> line is the message, the <strong>subtitle</strong> line supports it.
+- Follow any <code>Layout:</code> line. Otherwise put the visual on the left and 3 – 4 short bullets on the right.
+- Keep on-slide text short. Detail goes in the speaker notes.</p>
+<p><strong>Charts and images</strong>
+- Build every <code>Chart:</code> block as a native, editable PowerPoint chart from its data table.
+- Use only PowerPoint icons, Microsoft 365 stock images (captioned "Image: Microsoft 365 stock [27]") and diagrams drawn as shapes. Never copy figures or photos from papers or websites.</p>
+<p><strong>Citation rule (mandatory)</strong>
+- Every number and claim carries a source. Each slide ends with a small <code>Sources:</code> footer.
+- <code>[1]–[27]</code> are listed on the last slide. Do not add any number, claim or source that is not in this file.
+- Example values marked "illustrative" are teaching examples, not data.</p>
+<hr /></div></section>
+<section class="slide" id="s1" data-n="1"><div class="eyebrow">Advanced Analytical Program  ·  Bayesian Method Optimization</div><div class="num">Slide 1</div><h2>Choosing the First Runs for Bayesian HPLC Method Optimization</h2><p class="sub">All inputs continuous → Latin hypercube (LHS). Any categorical input or blocked combination → fast flexible filling (FFF).</p><div class="content"><p class="design">Layout: title slide from the reference master. Background: Microsoft 365 stock image of an HPLC instrument, darkened, captioned &quot;Image: Microsoft 365 stock [27]&quot;.</p><p class="sources">Sources: [27]</p></div><details class="notes"><summary>Speaker notes</summary><p>This deck explains how the first runs of a Bayesian HPLC method optimization are chosen, and why. Our rule is simple: if every input is continuous, such as pH, organic percentage or temperature, we use a Latin hypercube; if any input is a choice from a list, such as the column, or if some combinations of settings are not allowed, we use fast flexible filling. Every claim is backed by a published source.</p></details></section><section class="slide" id="s2" data-n="2"><div class="num">Slide 2</div><h2>The Process in Two Stages</h2><p class="sub">First look around, then learn and aim</p><div class="content"><p class="design">Layout: two large boxes left to right with an arrow. Box 1 &quot;Stage 1 · Look around (DOE)&quot;: icon of scattered dots. Box 2 &quot;Stage 2 · Learn and aim (Bayesian optimization)&quot;: icon of a loop. Under each box, the bullets below.</p><p class="callout"><b>Stage 1 · Look around</b> a few starting runs spread across the input ranges, chosen before any result is known (the DOE)</p><p class="callout"><b>Stage 2 · Learn and aim</b> a model learns from every result and proposes the next run, one run at a time [1]</p><p class="callout"><b>Stop</b> when the method meets its targets or the run budget is used</p><p>The DOE only sets the first picture; after that, every run is chosen from everything learned so far [1]</p><p class="sources">Sources: [1]</p></div><details class="notes"><summary>Speaker notes</summary><p>Bayesian optimization has two stages. In the first, we know nothing yet, so we spread a few runs across the ranges to get a first picture: that is the design of experiments, or DOE. In the second, a model learns from every result and proposes the next run, again and again, until the method is good enough. This deck is about the first stage: which DOE to use, and how many starting runs.</p></details></section><section class="slide" id="s3" data-n="3"><div class="num">Slide 3</div><h2>How the Bayesian Loop Works</h2><p class="sub">A model of the results plus a rule for choosing the next run</p><div class="content"><p class="design">Layout: loop diagram drawn with shapes: &quot;Starting runs (DOE)&quot; → &quot;Model: prediction + uncertainty for every setting&quot; → &quot;Choose next run (Expected Improvement)&quot; → &quot;Run it, add the result&quot; → back to &quot;Model&quot;.</p><p class="callout"><b>The model</b> a Gaussian process predicts the result at every untested setting and says how uncertain it is [1]</p><p class="callout"><b>The rule</b> Expected Improvement picks the run most likely to beat the best result so far, balancing "probably good" against "still unknown" [1]</p><p>Categorical inputs such as the column are handled with a mixed model for continuous and categorical inputs [2]</p><p class="sources">Sources: [1, 2]</p></div><details class="notes"><summary>Speaker notes</summary><p>The model, usually a Gaussian process, draws a map of the expected result over all settings, together with how sure it is at each point. The rule, Expected Improvement, then picks the setting most likely to improve on the best result so far. Sometimes that is a spot the map says is good; sometimes it is a spot nobody has looked at yet. Each new result redraws the map.</p></details></section><section class="slide" id="s4" data-n="4"><div class="num">Slide 4</div><h2>What Makes a Good Start</h2><p class="sub">Spread out, a little away from the edges, and small</p><div class="content"><p class="design">Layout: three icon cards in a row.</p><table>
+<thead>
+<tr>
+<th>Card</th>
+<th>Principle</th>
+<th>Why</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Spread</td>
+<td>Cover every input across its whole range</td>
+<td>The model needs a first picture of the whole space</td>
+<td>[3, 4]</td>
+</tr>
+<tr>
+<td>Away from the edges</td>
+<td>Do not spend starting runs on corners</td>
+<td>Bayesian optimization already tends to explore corners and faces before the interior; starting runs there add little new information (our reading of [9])</td>
+<td>[9]</td>
+</tr>
+<tr>
+<td>Small</td>
+<td>Few starting runs, so most of the budget is left for the model</td>
+<td>Small starting designs are preferable; total runs are U-shaped in the number of starting runs</td>
+<td>[8, 9, 10]</td>
+</tr>
+</tbody>
+</table><p class="sources">Sources: [3, 4, 8, 9, 10]</p></div><details class="notes"><summary>Speaker notes</summary><p>Three principles make a good start. First, spread: every input should be tried across its whole range, so the model&#x27;s first picture covers everything. Second, avoid the corners: Cheon and colleagues showed that Bayesian optimization itself tends to visit corners early, so starting runs placed there add little. Third, keep the start small: several studies found small starting designs work best, because every starting run is a run the model cannot choose.</p></details></section><section class="slide" id="s5" data-n="5"><div class="num">Slide 5</div><h2>Our Rule: LHS or FFF</h2><p class="sub">Decided by the type of inputs and by blocked combinations</p><div class="content"><p class="design">Layout: decision-flow diagram drawn with shapes. Diamond 1 &quot;Are all inputs continuous?&quot; → &quot;No (at least one categorical input)&quot; arrow to box &quot;Fast flexible filling (FFF)&quot;; &quot;Yes&quot; arrow to diamond 2 &quot;Any blocked combinations?&quot; → &quot;Yes&quot; arrow to the same FFF box; &quot;No&quot; arrow to box &quot;Latin hypercube (LHS)&quot;. Under each box, two short lines from the table.</p><table>
+<thead>
+<tr>
+<th></th>
+<th>LHS</th>
+<th>FFF</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Use when</td>
+<td>All inputs are continuous (pH, organic %, temperature, gradient time) and every combination is allowed</td>
+<td>At least one input is a choice from a list (column, organic solvent, buffer type), or some combinations are blocked (e.g. high pH with high temperature)</td>
+</tr>
+<tr>
+<td>How it works</td>
+<td>Slices each range and uses every slice once</td>
+<td>Clusters a dense cloud of random points and uses the cluster centres</td>
+</tr>
+<tr>
+<td>Strength</td>
+<td>Every input covered across its full range with very few runs</td>
+<td>Even, interior coverage with any run count; handles categorical inputs and runs only inside the allowed region</td>
+</tr>
+<tr>
+<td>Limitation</td>
+<td>Slices the full ranges, so it can place a run inside a blocked combination</td>
+<td>Not a Latin hypercube: each input is not guaranteed one run per slice</td>
+</tr>
+<tr>
+<td>Source</td>
+<td>McKay et al. 1979 [3]; Morris &amp; Mitchell 1995 [4]</td>
+<td>Lekivetz &amp; Jones 2015 [6]; Lekivetz &amp; Morgan 2019 [7]</td>
+</tr>
+</tbody>
+</table><p class="callout"><b>Why blocked combinations switch to FFF</b> LHS slices each full input range, so with blocked combinations it can place runs inside a blocked zone; FFF builds its runs only inside the allowed region (it was designed for non-rectangular regions), so no run is wasted [6]</p><p class="sources">Sources: [3, 4, 6, 7]</p></div><details class="notes"><summary>Speaker notes</summary><p>The rule depends on the type of inputs and on blocked combinations. If every input is a number on a scale, we use a Latin hypercube, which guarantees every input is tried across its whole range. If any input is a choice from a list, such as the column, a Latin hypercube cannot slice it, so we use fast flexible filling, which was extended specifically to handle categorical, or nominal, factors. Blocked combinations also switch to fast flexible filling. A Latin hypercube slices the full range of every input, so it can put a run where, say, high pH meets high temperature. Fast flexible filling builds its runs only inside the allowed region, because it was designed for non-rectangular regions, so no starting run is wasted on a blocked combination.</p></details></section><section class="slide" id="s6" data-n="6"><div class="num">Slide 6</div><h2>LHS in Practice: An Example</h2><p class="sub">3 continuous inputs, 4 starting runs (illustrative numbers)</p><div class="content"><p class="design">Layout: left, three horizontal bars (one per input) each cut into 4 slices with the slice midpoints marked. Right, the run table. Arrow between them labelled &quot;shuffle and pair&quot;.</p><p class="callout"><b>Step 1</b> cut each range into 4 equal slices and take the middle of each slice [3, 4]</p><table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Range</th>
+<th>Slice middles</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pH</td>
+<td>2.5 – 7.5</td>
+<td>3.1, 4.4, 5.6, 6.9</td>
+</tr>
+<tr>
+<td>Organic %</td>
+<td>30 – 70</td>
+<td>35, 45, 55, 65</td>
+</tr>
+<tr>
+<td>Temperature °C</td>
+<td>25 – 45</td>
+<td>27.5, 32.5, 37.5, 42.5</td>
+</tr>
+</tbody>
+</table><p class="callout"><b>Step 2</b> shuffle each list and pair them up, so every slice of every input is used exactly once [3]</p><table>
+<thead>
+<tr>
+<th>Run</th>
+<th>pH</th>
+<th>Organic %</th>
+<th>Temp °C</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>3.1</td>
+<td>55</td>
+<td>42.5</td>
+</tr>
+<tr>
+<td>2</td>
+<td>4.4</td>
+<td>35</td>
+<td>32.5</td>
+</tr>
+<tr>
+<td>3</td>
+<td>5.6</td>
+<td>65</td>
+<td>27.5</td>
+</tr>
+<tr>
+<td>4</td>
+<td>6.9</td>
+<td>45</td>
+<td>37.5</td>
+</tr>
+</tbody>
+</table><p class="callout"><b>Result</b> 4 runs, and every input has been tried across its whole range</p><p class="sources">Sources: [3, 4]</p></div><details class="notes"><summary>Speaker notes</summary><p>Here is a Latin hypercube with four runs. Each range is cut into four slices, and we take the middle of each slice. Then each list is shuffled and the lists are paired row by row, so each slice of each input is used exactly once. With only four runs, pH, organic percentage and temperature have each been tried at four well-spread levels. The numbers are illustrative.</p></details></section><section class="slide" id="s7" data-n="7"><div class="num">Slide 7</div><h2>Which LHS? Centred Maximin LHS</h2><p class="sub">Well spread, and away from the edges by construction</p><div class="content"><p class="design">Layout: left, two small scatter sketches drawn with dots in a square: &quot;Plain LHS&quot; (two points close together) and &quot;Centred maximin LHS&quot; (points evenly spread, none on the edges). Right, the table.</p><table>
+<thead>
+<tr>
+<th>LHS variant</th>
+<th>What it adds</th>
+<th>Why we did or did not choose it</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Plain LHS</td>
+<td>Random point inside each slice</td>
+<td>Two runs can end up close together</td>
+<td>[3]</td>
+</tr>
+<tr>
+<td><strong>Centred maximin LHS (chosen)</strong></td>
+<td>Points at slice middles; among all LHS, picks the one whose closest two runs are farthest apart</td>
+<td>Best spread; the outermost runs sit half a slice inside each bound (12.5% of the range with 4 runs), so no run is on a corner</td>
+<td>[4]</td>
+</tr>
+<tr>
+<td>MaxPro LHS</td>
+<td>Also spreads well when only some inputs matter</td>
+<td>Good alternative; more complex to explain</td>
+<td>[5]</td>
+</tr>
+<tr>
+<td>Sobol / Halton sequences</td>
+<td>Low-discrepancy number sequences</td>
+<td>Not LHS; Halton was preferred for small starts in one benchmark</td>
+<td>[8, 21, 22]</td>
+</tr>
+</tbody>
+</table><p class="callout"><b>Available in software</b> e.g. the "centermaximin" criterion of the pyDOE3 Python package [26]</p><p class="sources">Sources: [3, 4, 5, 8, 21, 22, 26]</p></div><details class="notes"><summary>Speaker notes</summary><p>Among the Latin hypercube variants we choose the centred maximin version. Maximin means that, among all possible Latin hypercubes, we take the one whose two closest runs are as far apart as possible, which gives the best spread. Centred means each run sits in the middle of its slice, so the outermost runs are always half a slice away from the bounds: with four runs, 12.5% of the range inside each edge. That matches the &quot;away from the edges&quot; principle without any extra rule. MaxPro is a good alternative, and Halton sequences did well in one benchmark, but centred maximin is the simplest to explain and widely available.</p></details></section><section class="slide" id="s8" data-n="8"><div class="num">Slide 8</div><h2>FFF in Practice: An Example</h2><p class="sub">2 continuous inputs + 1 column choice (4 columns), 4 starting runs (illustrative)</p><div class="content"><p class="design">Layout: left, a square (pH × organic %) filled with many faint grey dots, divided into 4 coloured clusters with a large dot at each cluster centre. Right, the run table.</p><p>How FFF builds the runs [6, 7]</p><ol>
+<li>Scatter thousands of random points over the continuous inputs</li>
+</ol><ol>
+<li>Group them into as many clusters as there are runs (here 4)</li>
+</ol><ol>
+<li>Use each cluster's centre as a run, and share the column options out across the runs</li>
+</ol><table>
+<thead>
+<tr>
+<th>Run</th>
+<th>pH</th>
+<th>Organic %</th>
+<th>Column</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>3.7</td>
+<td>40</td>
+<td>A</td>
+</tr>
+<tr>
+<td>2</td>
+<td>6.3</td>
+<td>41</td>
+<td>B</td>
+</tr>
+<tr>
+<td>3</td>
+<td>3.8</td>
+<td>60</td>
+<td>C</td>
+</tr>
+<tr>
+<td>4</td>
+<td>6.2</td>
+<td>59</td>
+<td>D</td>
+</tr>
+</tbody>
+</table><p>With 4 runs and 4 columns, every column is tried once; with fewer runs than columns, some columns are not seen in the start</p><p class="sources">Sources: [6, 7]</p></div><details class="notes"><summary>Speaker notes</summary><p>Fast flexible filling works differently. The computer scatters thousands of random points over the continuous inputs, groups them into as many clusters as we want runs, and uses each cluster&#x27;s centre as a run. Because centres sit inside their clusters, the runs land evenly and away from the corners. The categorical choice, here the column, is shared out across the runs. If we want every column tried in the start, we need at least as many starting runs as columns. The numbers are illustrative.</p></details></section><section class="slide" id="s9" data-n="9"><div class="num">Slide 9</div><h2>How Many Starting Runs?</h2><p class="sub">What the sources recommend, converted to runs per input</p><div class="content"><p class="design">Chart: dot chart. X axis: &quot;Starting runs per input&quot;. One row per source.</p><div class="chart" style="height:300px"><canvas id="c0"></canvas></div><details class="data"><summary>Chart data</summary><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Starting runs</th>
+<th>Inputs</th>
+<th>Runs per input</th>
+<th>Context</th>
+<th>Ref</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dixon et al. 2024 (HPLC)</td>
+<td>7 LHS</td>
+<td>3 continuous</td>
+<td>2.3</td>
+<td>Real HPLC, from scratch</td>
+<td>[16]</td>
+</tr>
+<tr>
+<td>Taylor et al. 2023</td>
+<td>16 LHS</td>
+<td>2 categorical + 3 continuous</td>
+<td>3.2</td>
+<td>Real flow reactor, from scratch</td>
+<td>[17]</td>
+</tr>
+<tr>
+<td>Ax default</td>
+<td>2 × inputs, at least 5, at most 1/5 of total runs</td>
+<td>any</td>
+<td>2</td>
+<td>Software default</td>
+<td>[12]</td>
+</tr>
+<tr>
+<td>SMAC3 default</td>
+<td>10 per input, at most 25% of total runs</td>
+<td>any</td>
+<td>10 (capped)</td>
+<td>Software default, large budgets</td>
+<td>[15]</td>
+</tr>
+<tr>
+<td>Loeppky et al. 2009</td>
+<td>10 per input</td>
+<td>any</td>
+<td>10</td>
+<td>Building an accurate map of the whole space</td>
+<td>[11]</td>
+</tr>
+<tr>
+<td>Cheon et al. 2026</td>
+<td>Best ≈ 3 (4 inputs); 16 (3 inputs)</td>
+<td>4 / 3</td>
+<td>0.75 / 5.3</td>
+<td>Best count is problem-dependent; total cost U-shaped</td>
+<td>[9]</td>
+</tr>
+<tr>
+<td>scikit-optimize, Optuna defaults</td>
+<td>10 starting runs</td>
+<td>any</td>
+<td>–</td>
+<td>Software defaults</td>
+<td>[13, 14]</td>
+</tr>
+</tbody>
+</table></details><p class="callout"><b>Typical for small budgets</b> about 2 – 3 runs per input in real from-scratch studies [16, 17]; 2 per input in Ax [12]</p><p class="callout"><b>Maximum</b> no more than 20 – 25% of the total budget (Ax, SMAC3) [12, 15]; 10 per input only when the goal is a full map [11]</p><p>Too few or too many both waste runs (U-shaped total cost) [9]; small starts are preferable [8, 10]</p><p class="callout"><b>FFF with a categorical input</b> at least one starting run per option if every option should be seen (slide 8) [6, 7]</p><p class="sources">Sources: [6 – 17]</p></div><details class="notes"><summary>Speaker notes</summary><p>How many starting runs? Real HPLC and reaction studies that started from scratch used about two to three runs per input. Ax, Meta&#x27;s optimization library, uses two per input with a minimum of five. The classic ten-per-input rule is meant for mapping the whole space, not for finding the best setting quickly, and software caps the start at a fifth to a quarter of the total budget. Cheon and colleagues show that both too few and too many starting runs cost extra runs overall, and the best number depends on the problem.</p></details></section><section class="slide" id="s10" data-n="10"><div class="num">Slide 10</div><h2>Why Not Classic DOE Designs?</h2><p class="sub">Response-surface designs need many runs before the optimizer even starts</p><div class="content"><p class="design">Layout: table on the left; on the right a bar chart of the &quot;Example, 3 inputs&quot; column, with a dashed line at 4 runs labelled &quot;small start&quot;.</p><table>
+<thead>
+<tr>
+<th>DOE</th>
+<th>Minimum runs (k continuous inputs)</th>
+<th>Example, 3 inputs</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Latin hypercube</td>
+<td>Any n ≥ 2</td>
+<td>2</td>
+<td>[3]</td>
+</tr>
+<tr>
+<td>FFF</td>
+<td>Any n</td>
+<td>any</td>
+<td>[6]</td>
+</tr>
+<tr>
+<td>2-level full factorial</td>
+<td>2ᵏ</td>
+<td>8</td>
+<td>[20]</td>
+</tr>
+<tr>
+<td>Plackett–Burman</td>
+<td>Multiples of 4, at least k + 1</td>
+<td>12</td>
+<td>[23]</td>
+</tr>
+<tr>
+<td>Definitive screening</td>
+<td>2k + 1 (k even) or 2k + 3 (k odd)</td>
+<td>9</td>
+<td>[24]</td>
+</tr>
+<tr>
+<td>Doehlert</td>
+<td>k² + k + 1</td>
+<td>13</td>
+<td>[25]</td>
+</tr>
+<tr>
+<td>Central composite</td>
+<td>2ᵏ + 2k + 1 (one centre run)</td>
+<td>15</td>
+<td>[20]</td>
+</tr>
+<tr>
+<td>Box–Behnken</td>
+<td>Needs k ≥ 3; 15 runs for k = 3</td>
+<td>15</td>
+<td>[20]</td>
+</tr>
+</tbody>
+</table><p>Classic designs are built to fit a quadratic model and use corners and faces [20]; LHS and FFF fit a small budget and keep runs spread [3, 6]</p><p>Counts are for continuous inputs; adding a categorical input multiplies classic designs (e.g. a 2² factorial on pH and organic % crossed with 4 columns = 16 runs) [20]</p><p class="sources">Sources: [3, 6, 20, 23, 24, 25]</p></div><details class="notes"><summary>Speaker notes</summary><p>Classic designs such as factorials, central composite and Box–Behnken are excellent for fitting a quadratic model and running ANOVA, but they need 8 to 15 runs for three continuous inputs before the optimizer starts, and they put most runs on corners and faces. With a categorical input such as the column, they multiply further. Latin hypercube and fast flexible filling work with any number of runs, which is why they are the usual starting designs for Bayesian optimization.</p></details></section><section class="slide" id="s11" data-n="11"><div class="num">Slide 11</div><h2>What Real Studies Achieved</h2><p class="sub">Published results, read from the original papers</p><div class="content"><p class="design">Layout: full-width table; one-line takeaway banner underneath.</p><table>
+<thead>
+<tr>
+<th>Study</th>
+<th>System</th>
+<th>Starting runs</th>
+<th>Runs to the result</th>
+<th>Reported result</th>
+<th>Extra knowledge used</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dixon et al. 2024 [16]</td>
+<td>HPLC, 7 compounds, 3 continuous inputs</td>
+<td>7 LHS</td>
+<td>12, 19 and 9 (average 13) incl. starting runs</td>
+<td>All 7 peaks, critical Rs ≥ 2, last peak ≤ 6 min</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Dixon et al. 2024 [16]</td>
+<td>HPLC, 11 compounds</td>
+<td>7 LHS</td>
+<td>Average 29; one repeat needed 68</td>
+<td>Rs ≥ 2 not reachable in the design space; criteria relaxed to Rs ≥ 1.5</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Taylor et al. 2023 [17]</td>
+<td>Flow reactor: 2 categorical + 3 continuous</td>
+<td>16 LHS</td>
+<td>23 total (from scratch)</td>
+<td>74.6% yield</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Taylor et al. 2023 [17]</td>
+<td>Same reaction class, new substrate</td>
+<td>None (reused 2 earlier campaigns)</td>
+<td>5 total</td>
+<td>98% yield</td>
+<td>Data from 2 earlier campaigns</td>
+</tr>
+<tr>
+<td>Bos et al. 2022, AutoLC [18]</td>
+<td>LC–MS / LC-DAD, closed loop</td>
+<td>3 scouting gradients</td>
+<td>4 – 10 iterations incl. scouting</td>
+<td>Optimum of a resolution + time objective</td>
+<td>Retention model + peak tracking</td>
+</tr>
+<tr>
+<td>Ramos et al. 2023, BO-ICL [19]</td>
+<td>Catalyst choice from 3,700 candidates</td>
+<td>–</td>
+<td>6 experiments</td>
+<td>CO yield over 20%, approaching the thermodynamic maximum</td>
+<td>Pretrained language model</td>
+</tr>
+</tbody>
+</table><p>LHS starts are the norm in real studies [16, 17]; the fastest results added knowledge such as earlier data [17, 18, 19]</p><p class="sources">Sources: [16, 17, 18, 19]</p></div><details class="notes"><summary>Speaker notes</summary><p>Real studies confirm the approach. Dixon and colleagues started HPLC optimization with seven Latin hypercube runs and met all their criteria after 13 runs on average. Taylor and colleagues started from 16 Latin hypercube runs and needed 23 in total, but only five when they could reuse data from two earlier campaigns. The fastest results always added knowledge, which is worth remembering once our own historical data are available.</p></details></section><section class="slide" id="s12" data-n="12"><div class="num">Slide 12</div><h2>Summary: How We Choose the First Runs</h2><p class="sub">Four decisions</p><div class="content"><p class="design">Layout: four rows, each with an icon, a bold decision and its source tags.</p><table>
+<thead>
+<tr>
+<th>Icon</th>
+<th>Decision</th>
+<th>Our choice</th>
+<th>Sources</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ruler</td>
+<td>All inputs continuous, no blocked combinations</td>
+<td>Centred maximin Latin hypercube</td>
+<td>[3, 4]</td>
+</tr>
+<tr>
+<td>List</td>
+<td>Any categorical input, or any blocked combination</td>
+<td>Fast flexible filling, runs only inside the allowed region, every option seen at least once if the run count allows</td>
+<td>[6, 7]</td>
+</tr>
+<tr>
+<td>Counter</td>
+<td>Number of starting runs</td>
+<td>Small: about 1 – 3 per input, and no more than a quarter of the budget</td>
+<td>[8 – 12, 15, 16]</td>
+</tr>
+<tr>
+<td>Loop</td>
+<td>After the start</td>
+<td>Bayesian loop: Gaussian process + Expected Improvement, one run at a time</td>
+<td>[1, 2]</td>
+</tr>
+</tbody>
+</table><p class="sources">Sources: [1 – 4, 6 – 12, 15, 16]</p></div><details class="notes"><summary>Speaker notes</summary><p>To summarise: if every input is continuous and every combination is allowed, we start with a centred maximin Latin hypercube; if any input is categorical or any combination is blocked, we start with fast flexible filling. We keep the start small, about one to three runs per input and no more than a quarter of the budget, and then hand over to the Bayesian loop.</p></details></section><section class="slide" id="s13" data-n="13"><div class="num">Slide 13</div><h2>Next Steps</h2><p class="sub">From rule to practice</p><div class="content"><p class="design">Layout: three chevrons left to right with icons.</p><p class="callout"><b>Step 1</b> build the LHS / FFF choice into the starting-design screen of the card</p><p class="callout"><b>Step 2</b> check the rule on real data: Dixon et al. 2024 runs [16] and IPDO historical campaigns</p><p class="callout"><b>Step 3</b> reuse past campaigns once available, the largest published saving (23 → 5 runs) [17]</p><p class="sources">Sources: [16, 17]</p></div><details class="notes"><summary>Speaker notes</summary><p>Next, we build this rule into the starting-design screen, check it against real data such as the published Dixon dataset and IPDO&#x27;s own campaigns, and plan to reuse past campaigns once we have them, because that gave the biggest saving in the literature.</p></details></section><section class="slide" id="s14" data-n="14"><div class="num">Slide 14</div><h2>References</h2><p class="sub">Every published number in this deck was checked against the original paper or official document</p><div class="content"><p class="design">Layout: two-column small text.</p><p>[1] Jones, D. R., Schonlau, M., Welch, W. J. Efficient global optimization of expensive black-box functions. J. Global Optim. 13, 455–492 (1998)</p><p>[2] Balandat, M. et al. BoTorch: a framework for efficient Monte-Carlo Bayesian optimization. NeurIPS (2020). arxiv.org/abs/1910.06403</p><p>[3] McKay, M. D., Beckman, R. J., Conover, W. J. A comparison of three methods for selecting values of input variables in the analysis of output from a computer code. Technometrics 21, 239–245 (1979)</p><p>[4] Morris, M. D., Mitchell, T. J. Exploratory designs for computational experiments. J. Stat. Plan. Inference 43, 381–402 (1995)</p><p>[5] Joseph, V. R., Gul, E., Ba, S. Maximum projection designs for computer experiments. Biometrika 102, 371–380 (2015)</p><p>[6] Lekivetz, R., Jones, B. Fast flexible space-filling designs for nonrectangular regions. Qual. Reliab. Eng. Int. 31, 829–837 (2015)</p><p>[7] Lekivetz, R., Morgan, J. Fast flexible space-filling designs with nominal factors for nonrectangular regions. Qual. Reliab. Eng. Int. 35, 677–684 (2019)</p><p>[8] Bossek, J., Doerr, C., Kerschke, P. Initial design strategies and their effects on sequential model-based optimization. GECCO 2020. arxiv.org/abs/2003.13826</p><p>[9] Cheon, M., Odgers, J., Koh, D.-Y., Tsay, C. How many initial points does Bayesian optimization need? arXiv 2607.04356 (2026)</p><p>[10] Le Riche, R., Picheny, V. Revisiting Bayesian optimization in the light of the COCO benchmark. Struct. Multidiscip. Optim. (2021). arxiv.org/abs/2103.16649</p><p>[11] Loeppky, J. L., Sacks, J., Welch, W. J. Choosing the sample size of a computer experiment: a practical guide. Technometrics 51, 366–376 (2009)</p><p>[12] Ax (Meta), source code: calculate_num_initialization_trials, ax/generation_strategy/dispatch_utils.py. github.com/facebook/Ax</p><p>[13] scikit-optimize documentation: gp_minimize (n_initial_points = 10)</p><p>[14] Optuna documentation: TPESampler (n_startup_trials = 10)</p><p>[15] SMAC3 source code: HyperparameterOptimizationFacade.get_initial_design (n_configs_per_hyperparameter = 10, max_ratio = 0.25). github.com/automl/SMAC3</p><p>[16] Dixon, T. M., Williams, J., Besenhard, M. et al. Operator-free HPLC automated method development guided by Bayesian optimization. Digital Discovery 3, 1591–1601 (2024)</p><p>[17] Taylor, C. J., Felton, K. C., Wigh, D. et al. Accelerated chemical reaction optimization using multi-task learning. ACS Cent. Sci. 9, 957–968 (2023). doi.org/10.1021/acscentsci.3c00050</p><p>[18] Bos, T. S., Boelrijk, J., Molenaar, S. R. A. et al. Chemometric strategies for fully automated interpretive method development in liquid chromatography. Anal. Chem. 94, 16060–16068 (2022). doi.org/10.1021/acs.analchem.2c03160</p><p>[19] Ramos, M. C., Michtavy, S. S., Porosoff, M. D., White, A. D. Bayesian optimization of catalysis with in-context learning. arXiv 2304.05341 (v2, 2025)</p><p>[20] NIST/SEMATECH e-Handbook of Statistical Methods, section 5.3. itl.nist.gov/div898/handbook</p><p>[21] SciPy documentation: scipy.stats.qmc.Sobol</p><p>[22] Halton, J. H. Numer. Math. 2, 84–90 (1960); Hammersley, J. M. Ann. N. Y. Acad. Sci. 86, 844–874 (1960)</p><p>[23] Plackett, R. L., Burman, J. P. The design of optimum multifactorial experiments. Biometrika 33, 305–325 (1946)</p><p>[24] Jones, B., Nachtsheim, C. J. A class of three-level designs for definitive screening in the presence of second-order effects. J. Qual. Technol. 43, 1–15 (2011)</p><p>[25] Doehlert, D. H. Uniform shell designs. J. R. Stat. Soc. C 19, 231–239 (1970)</p><p>[26] pyDOE3 documentation: lhs(), criterion "centermaximin"</p><p>[27] Microsoft 365 stock images and icons, used under the Microsoft 365 licence</p></div><details class="notes"><summary>Speaker notes</summary><p>The Dixon, Taylor, Bos and Ramos papers are in the `papers/` folder or the project notes. All other sources are standard references or official documentation.</p></details></section></main></div>
+<div class="pager"><button id="prev" aria-label="Previous slide">←</button><span id="pos"></span><button id="next" aria-label="Next slide">→</button></div>
+<script>
+const CH = {"c0": {"type": "bar", "labels": ["Dixon et al. 2024 (HPLC)", "Taylor et al. 2023", "Ax default", "SMAC3 default", "Loeppky et al. 2009", "Cheon et al. 2026"], "horizontal": true, "height": 300, "series": [{"label": "Starting runs per input", "data": [[0, 2.3], [0, 3.2], [0, 2.0], [0, 10.0], [0, 10.0], [0.75, 5.3]], "colors": ["#0f7a6b", "#0f7a6b", "#0f7a6b", "#0f7a6b", "#0f7a6b", "#0f7a6b"]}]}};
+const COLORS = ['#0f7a6b', '#9aa39e', '#b0651b', '#3b6fb6', '#8a4f9e', '#c2410c', '#4d7c0f'];
+const made = {};
+function pick(label, i) {
+  const l = label.toLowerCase(), k = /hard|complex/.test(l) ? 2 : /medium/.test(l) ? 1 : 0;
+  if (l.includes('black-box')) return ['#6b7570', '#9aa39e', '#c4cac6'][k];
+  if (l.includes('retention')) return ['#0f7a6b', '#b0651b', '#3b6fb6'][k];
+  return COLORS[i % 7];
+}
+function draw(sec) {
+  sec.querySelectorAll('canvas').forEach(cv => {
+    if (made[cv.id] || !window.Chart) return;
+    const s = CH[cv.id];
+    made[cv.id] = new Chart(cv, { type: s.type, data: { labels: s.labels, datasets: s.series.map((d, i) => ({
+        label: d.label, data: d.data, borderColor: d.colors || pick(d.label, i), backgroundColor: d.colors || (pick(d.label, i) + (s.type === 'line' ? '' : 'cc')),
+        borderDash: d.dash ? [6, 4] : [], spanGaps: true, tension: .25, pointRadius: 2 })) },
+      options: { maintainAspectRatio: false, indexAxis: s.horizontal ? 'y' : 'x', plugins: { legend: { position: 'bottom' } },
+        scales: { x: { grid: { color: '#eceeec' } }, y: { grid: { color: '#eceeec' } } } } });
+  });
+}
+const slides = [...document.querySelectorAll('main .slide')];
+let cur = 1;
+function go(i) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, k) => s.classList.toggle('show', k === cur));
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', +a.dataset.n === +slides[cur].dataset.n));
+  document.getElementById('pos').textContent = slides[cur].dataset.n ? cur + ' / ' + (slides.length - 1) : 'guide';
+  draw(slides[cur]);
+  try { history.replaceState(null, '', '#' + slides[cur].id); } catch (e) {}
+  if (!document.body.classList.contains('all')) window.scrollTo(0, 0);
+}
+document.querySelectorAll('nav a').forEach(a => a.addEventListener('click', e => {
+  e.preventDefault(); const t = document.getElementById(a.getAttribute('href').slice(1));
+  if (document.body.classList.contains('all')) { t.scrollIntoView({ behavior: 'smooth' }); draw(t); } else go(slides.indexOf(t)); }));
+document.getElementById('prev').onclick = () => go(cur - 1);
+document.getElementById('next').onclick = () => go(cur + 1);
+document.getElementById('all').onclick = e => { const on = document.body.classList.toggle('all');
+  e.target.textContent = on ? 'One slide at a time' : 'Show all slides'; if (on) slides.forEach(draw); };
+document.getElementById('dn').onclick = () => document.body.classList.toggle('design-on');
+document.getElementById('gd').onclick = () => go(0);
+document.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'PageDown') go(cur + 1);
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(cur - 1); });
+window.addEventListener('hashchange', () => { const i = slides.findIndex(s => '#' + s.id === location.hash); if (i >= 0 && i !== cur) go(i); });
+const start = slides.findIndex(s => '#' + s.id === location.hash);
+go(start >= 0 ? start : 1);
+</script></body></html>

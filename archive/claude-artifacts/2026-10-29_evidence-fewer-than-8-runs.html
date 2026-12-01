@@ -1,0 +1,179 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Fewer Than 8 Runs?</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column; the evidence chart is the centrepiece, findings and sources follow. */
+:root {
+  --bg: #f6f7f5; --surface: #ffffff; --fg: #1d2421; --muted: #56605b; --line: #d9ddd9;
+  --blackbox: #6b7680; --prior: #0f7a6b; --physics: #b0651b; --target: #b42335; --soft: #eef1ef;
+  --display: "Newsreader", Georgia, serif; --body: "IBM Plex Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121614; --surface: #1a201d; --fg: #e6ebe8; --muted: #a3ada8; --line: #2f3833;
+  --blackbox: #9aa5ae; --prior: #3fbfa9; --physics: #e39a52; --target: #f0657a; --soft: #202824; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121614; --surface: #1a201d; --fg: #e6ebe8; --muted: #a3ada8; --line: #2f3833;
+  --blackbox: #9aa5ae; --prior: #3fbfa9; --physics: #e39a52; --target: #f0657a; --soft: #202824; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--body); }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 36px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 32px; }
+h1, h2 { font-family: var(--display); font-weight: 600; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(28px, 4.4vw, 42px); line-height: 1.1; }
+h2 { font-size: 22px; }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.lead { max-width: 68ch; color: var(--muted); margin: 10px 0 0; font-size: 16px; }
+.answer { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--target); border-radius: 6px; padding: 18px 20px; max-width: 72ch; }
+.answer b { font-family: var(--display); font-size: 20px; font-weight: 600; display: block; margin-bottom: 6px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--muted); }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.chart { overflow-x: auto; }
+.chart svg { display: block; min-width: 640px; width: 100%; height: auto; font-family: var(--body); }
+.note { font-size: 13px; color: var(--muted); margin: 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+.finding { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.finding .tag { font: 500 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+.finding h3 { margin: 0; font-size: 16px; font-weight: 600; }
+.finding p { margin: 0; color: var(--muted); font-size: 14px; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--fg); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 500 12px var(--mono); color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+td.r { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.scroll { overflow-x: auto; }
+.pill { display: inline-block; font: 500 11px/1.6 var(--mono); padding: 0 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+ol.src { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; color: var(--muted); }
+ol.src a { color: var(--prior); text-underline-offset: 2px; }
+a:focus-visible { outline: 2px solid var(--prior); outline-offset: 2px; }
+</style>
+
+<main class="wrap">
+  <header>
+    <div class="eyebrow">Research brief · Bayesian HPLC module · 29 Oct 2026</div>
+    <h1>Can we find the best method in fewer than 8 runs?</h1>
+    <p class="lead">Target: 2 continuous inputs plus 1 drop-down (categorical) input, best possible result in under 8 lab runs. Below is what published experiments actually show, with run counts taken from the papers.</p>
+  </header>
+
+  <section class="answer" aria-label="Short answer">
+    <b>Only when the optimizer starts with knowledge.</b>
+    Starting from nothing, real mixed-variable campaigns needed 23–25 runs, and HPLC studies with continuous inputs needed 9–19. Every result under 8 runs used earlier experiments (transfer from similar reactions) or a retention model of the separation.
+  </section>
+
+  <section class="panel" aria-labelledby="chart-h">
+    <h2 id="chart-h">Runs needed to reach the optimum, by study</h2>
+    <div class="legend">
+      <span><i style="background:var(--blackbox)"></i>Black-box BO, no prior knowledge</span>
+      <span><i style="background:var(--prior)"></i>BO with earlier experiments (transfer)</span>
+      <span><i style="background:var(--physics)"></i>Retention / physics model</span>
+      <span><i style="background:var(--target)"></i>Our target: under 8 runs</span>
+    </div>
+    <div class="chart" id="chart"></div>
+    <p class="note">Bars span the reported range; a dot marks a single value. "Mixed" = continuous and categorical inputs optimized together. Taylor 2023 and Dixon 2024 values were read from the full papers; AutoLC, BAGO, ALaBO from abstracts; DryLab is a vendor claim.</p>
+  </section>
+
+  <section aria-labelledby="find-h" style="display:flex;flex-direction:column;gap:14px">
+    <h2 id="find-h">What the evidence says</h2>
+    <div class="grid">
+      <article class="finding"><span class="tag" style="color:var(--blackbox)">From scratch</span><h3>Mixed problems took 23–25 runs</h3><p>Solvent + ligand + 3 continuous settings: <span class="num">16</span> starting runs + <span class="num">7</span> guided = <span class="num">23</span> for 74.6% yield (Taylor 2023, real lab). 6 ligands + continuous: 93% yield in <span class="num">25</span> (ALaBO 2024).</p></article>
+      <article class="finding"><span class="tag" style="color:var(--prior)">With earlier data</span><h3>5 runs for 98% yield</h3><p>Same lab, same mixed space, reusing 2 earlier reactions: <span class="num">5</span> runs. With 4 earlier reactions in simulation, the optimum was found in under <span class="num">5</span> runs in all 20 repeats.</p></article>
+      <article class="finding"><span class="tag" style="color:var(--physics)">HPLC physics</span><h3>Retention modelling: 4–10 iterations</h3><p>AutoLC (2022) reached the optimum in <span class="num">4–10</span> iterations; modelling retention was more efficient than black-box BO but needs every peak identified.</p></article>
+      <article class="finding"><span class="tag" style="color:var(--target)">Limit</span><h3>Transfer fails on new chemistry</h3><p>On a substrate unlike the earlier ones, the same method only reached 29% (Taylor 2023, case 5). Past data helps only for similar problems.</p></article>
+      <article class="finding"><span class="tag" style="color:var(--blackbox)">Drop-down encoding</span><h3>Simple encoding was enough</h3><p>Taylor 2023 used one-hot encoding for 5 solvents × 4 ligands and found it sufficient. Pomberger 2022: tailored descriptors did not beat simple ones. BayBE claims ≥50% fewer runs with descriptors (authors' benchmark).</p></article>
+      <article class="finding"><span class="tag" style="color:var(--muted)">Gap</span><h3>No HPLC paper puts the column in the loop</h3><p>Every published HPLC/LC Bayesian study we found optimizes continuous settings only; column choice is done separately. Our 2 + 1 case is not covered.</p></article>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="tab-h">
+    <h2 id="tab-h">Studies behind the chart</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Study</th><th>Inputs</th><th>Lab</th><th>Runs</th><th>Outcome</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </section>
+
+  <section class="panel" aria-labelledby="us-h">
+    <h2 id="us-h">What this means for the 8-run tool</h2>
+    <p style="margin:0;max-width:72ch">A tool that reliably finds the best result in under 8 runs is ahead of the published black-box results. It most likely does one of three things: reuses earlier projects, uses a retention model, or defines "best" as "meets the ATP". Our own simulated test agrees: black-box BO landed within 0.1 of the true optimum in only <span class="num">6–13%</span> of problems after 8 runs, but found a good method in about <span class="num">70%</span> of medium-difficulty problems.</p>
+    <p class="note">Questions for the tool's owners: how is "best" judged, how are the 8 runs split, and does it use earlier project data? (open items C2, C3, C6)</p>
+  </section>
+
+  <section class="panel" aria-labelledby="doe-h">
+    <h2 id="doe-h">Does the starting design (LHS, Sobol, FFF…) matter?</h2>
+    <p style="margin:0;max-width:72ch">We tested 26 starting designs with the Bayesian part frozen, so only the first 4 runs differ (simulated HPLC lab: 2 continuous inputs + 4 columns, 8 runs, 100 problems per difficulty, paired 95% intervals). <b>Where the starting runs go matters; how evenly they are spread does not.</b> The 13 classic space-filling designs (LHS variants, Sobol, Halton, MaxPro, FFF) were no different from random. Designs that push runs to the extremes were worse. Designs in the interior were better, and a design learned from earlier problems was best by far, even from only 20 past problems.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Design</th><th>Regret, medium</th><th>Regret, hard</th><th>Good method found (hard)</th><th>vs random</th></tr></thead>
+      <tbody>
+        <tr><td>Learned from 20 past problems</td><td class="r">0.47</td><td class="r">0.99</td><td class="r">43%</td><td><b style="color:var(--prior)">better</b> (both)</td></tr>
+        <tr><td>Interior-scaled LHS</td><td class="r">0.62</td><td class="r">1.27</td><td class="r">29%</td><td><b style="color:var(--prior)">better</b> (both)</td></tr>
+        <tr><td>Support points</td><td class="r">0.72</td><td class="r">1.15</td><td class="r">31%</td><td><b style="color:var(--prior)">better</b> (hard)</td></tr>
+        <tr><td>Random (reference)</td><td class="r">0.80</td><td class="r">1.50</td><td class="r">29%</td><td>—</td></tr>
+        <tr><td>Maximin LHS</td><td class="r">0.84</td><td class="r">1.54</td><td class="r">30%</td><td>no difference</td></tr>
+        <tr><td>Scrambled Sobol</td><td class="r">0.88</td><td class="r">1.61</td><td class="r">23%</td><td>no difference</td></tr>
+        <tr><td>DPP (most diverse set)</td><td class="r">1.16</td><td class="r">2.07</td><td class="r">17%</td><td><b style="color:var(--target)">worse</b> (both)</td></tr>
+        <tr><td>Factorial corners</td><td class="r">1.34</td><td class="r">2.70</td><td class="r">4%</td><td><b style="color:var(--target)">worse</b> (both)</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Regret = best possible score minus the score of the run you would pick (lower is better). Simulated lab with illustrative column parameters; learned designs used full knowledge of the past simulated problems (optimistic). Literature agrees that the choice among space-filling designs matters little (Bossek 2020; Cheon 2026) and that past data helps (Feurer 2015; Taylor 2023). Full catalogue of 45 techniques with citations: initial-designs-for-BO.md.</p>
+  </section>
+
+  <section aria-labelledby="src-h" style="display:flex;flex-direction:column;gap:10px">
+    <h2 id="src-h">Sources</h2>
+    <ol class="src">
+      <li>Taylor, Felton, Wigh, Jeraal, Grainger, Chessari, Johnson, Lapkin. Accelerated chemical reaction optimization using multi-task learning. <i>ACS Cent. Sci.</i> 9, 957–968 (2023). <a href="https://pubs.acs.org/doi/10.1021/acscentsci.3c00050">doi:10.1021/acscentsci.3c00050</a></li>
+      <li>Dixon et al. Operator-free HPLC automated method development guided by Bayesian optimization. <i>Digital Discovery</i> 3, 1591–1601 (2024). <a href="https://pubs.rsc.org/en/content/articlelanding/2024/dd/d4dd00062e">pubs.rsc.org</a></li>
+      <li>Bos et al. Chemometric strategies for fully automated interpretive method development in liquid chromatography (AutoLC). <i>Anal. Chem.</i> (2022). <a href="https://research.vu.nl/en/publications/chemometric-strategies-for-fully-automated-interpretive-method-de/">research.vu.nl</a></li>
+      <li>Yu et al. Bayesian optimization of separation gradients for untargeted LC-MS (BAGO). <i>bioRxiv</i> (2023). <a href="https://www.biorxiv.org/content/10.1101/2023.09.08.556930.full.pdf">biorxiv.org</a></li>
+      <li>Latent-variable Bayesian optimization (ALaBO) for reactions with categorical ligands. <i>React. Chem. Eng.</i> (2024). <a href="https://pubs.rsc.org/en/content/articlehtml/2024/re/d3re00476g">pubs.rsc.org</a></li>
+      <li>Pomberger et al. The effect of chemical representation on active machine learning towards closed-loop optimization. <i>React. Chem. Eng.</i> 7, 1368–1379 (2022). <a href="https://pubs.rsc.org/en/content/articlehtml/2022/re/d2re00008c">pubs.rsc.org</a></li>
+      <li>Brandenburg et al. BayBE: a Bayesian back end for experimental planning in the low-to-no-data regime. <i>Digital Discovery</i> (2025). <a href="https://pubs.rsc.org/en/Content/ArticleLanding/2025/DD/D5DD00050E">pubs.rsc.org</a></li>
+      <li>Molnár-Institute DryLab: retention model from up to 12 input experiments (vendor material). <a href="https://www.scientistlive.com/directory/molnar-drylab/">scientistlive.com</a></li>
+      <li>Full reading list (57 references): <span class="num">literature-8-run-mixed-BO.md</span> in the project folder.</li>
+    </ol>
+  </section>
+</main>
+
+<script>
+const STUDIES = [
+  // label, approach, min runs, max runs, mixed?, lab, outcome, short label for the chart
+  { s: 'Taylor 2023, simulation, 4 earlier reactions', a: 'prior', lo: 1, hi: 5, lt: true, mixed: true, lab: 'Simulated (20 repeats)', out: 'Optimum always found in under 5 runs', inputs: 'Catalyst (8) + 3 continuous' },
+  { s: 'Taylor 2023, case 3, 2 earlier reactions', a: 'prior', lo: 5, hi: 5, mixed: true, lab: 'Real (flow reactor)', out: '98% yield', inputs: 'Solvent (5), ligand (4) + 3 continuous' },
+  { s: 'AutoLC 2022, HPLC gradient', a: 'physics', lo: 4, hi: 10, mixed: false, lab: 'Real (closed loop)', out: 'Optimum of resolution + time', inputs: 'Gradient parameters' },
+  { s: 'BAGO 2023, LC-MS gradient', a: 'blackbox', lo: 1, hi: 10, lt: true, mixed: false, lab: 'Real', out: 'Optimum within 10 analyses', inputs: 'Gradient (100,000+ candidates)' },
+  { s: 'Taylor 2023, case 4, 3 earlier reactions', a: 'prior', lo: 10, hi: 10, mixed: true, lab: 'Real (flow reactor)', out: '82% yield', inputs: 'Solvent (5), ligand (4) + 3 continuous' },
+  { s: 'Taylor 2023, case 2, 1 earlier reaction', a: 'prior', lo: 11, hi: 11, mixed: true, lab: 'Real (flow reactor)', out: '84.9% yield', inputs: 'Solvent (5), ligand (4) + 3 continuous' },
+  { s: 'DryLab 3D retention model', a: 'physics', lo: 12, hi: 12, mixed: false, lab: 'Vendor claim', out: 'Model built from up to 12 runs', inputs: 'Gradient time, temperature, pH' },
+  { s: 'Dixon 2024, HPLC, 3 repeats', a: 'blackbox', lo: 9, hi: 19, mixed: false, lab: 'Real (closed loop)', out: 'Goal met; average 13 runs', inputs: '3 continuous (7 LHS start)' },
+  { s: 'Taylor 2023, case 1, no earlier data', a: 'blackbox', lo: 23, hi: 23, mixed: true, lab: 'Real (flow reactor)', out: '74.6% yield (16 start + 7)', inputs: 'Solvent (5), ligand (4) + 3 continuous' },
+  { s: 'ALaBO 2024, ligands + continuous', a: 'blackbox', lo: 25, hi: 25, mixed: true, lab: 'Real', out: '93% yield', inputs: 'Ligand (6) + continuous' },
+];
+const COLOR = { blackbox: 'var(--blackbox)', prior: 'var(--prior)', physics: 'var(--physics)' };
+
+// chart: one row per study, x = runs (0-30), red line at 8
+(function () {
+  const W = 900, L = 300, R = 30, rowH = 34, top = 24, H = top + STUDIES.length * rowH + 34;
+  const x = v => L + (v / 30) * (W - L - R);
+  let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Runs needed to reach the optimum in each study, compared with the 8-run target">`;
+  for (let t = 0; t <= 30; t += 5) {
+    g += `<line x1="${x(t)}" x2="${x(t)}" y1="${top - 8}" y2="${H - 30}" stroke="var(--line)" stroke-width="1"/>`;
+    g += `<text x="${x(t)}" y="${H - 12}" text-anchor="middle" font-size="12" fill="var(--muted)">${t}</text>`;
+  }
+  g += `<rect x="${x(0)}" y="${top - 8}" width="${x(8) - x(0)}" height="${H - 30 - top + 8}" fill="var(--target)" opacity="0.07"/>`;
+  g += `<line x1="${x(8)}" x2="${x(8)}" y1="${top - 12}" y2="${H - 30}" stroke="var(--target)" stroke-width="2" stroke-dasharray="5 4"/>`;
+  g += `<text x="${x(8) + 6}" y="${top - 2}" font-size="12" font-weight="600" fill="var(--target)">8-run target</text>`;
+  STUDIES.forEach((d, i) => {
+    const y = top + i * rowH + rowH / 2, c = COLOR[d.a];
+    g += `<text x="${L - 12}" y="${y + 4}" text-anchor="end" font-size="13" fill="var(--fg)">${d.s}</text>`;
+    if (d.mixed) g += `<text x="12" y="${y + 4}" font-size="11" font-family="var(--mono)" fill="var(--muted)">MIXED</text>`;
+    if (d.hi > d.lo) g += `<line x1="${x(d.lo)}" x2="${x(d.hi)}" y1="${y}" y2="${y}" stroke="${c}" stroke-width="10" stroke-linecap="round" opacity="${d.lt ? 0.45 : 0.9}"/>`;
+    g += `<circle cx="${x(d.hi)}" cy="${y}" r="7" fill="${c}"/>`;
+    const lbl = d.lt ? `< ${d.hi}` : (d.hi > d.lo ? `${d.lo}–${d.hi}` : `${d.hi}`);
+    g += `<text x="${x(d.hi) + 12}" y="${y + 4}" font-size="12.5" font-family="var(--mono)" fill="var(--fg)">${lbl}</text>`;
+  });
+  g += `<text x="${(L + W - R) / 2}" y="${H}" text-anchor="middle" font-size="12" fill="var(--muted)">runs to reach the optimum</text></svg>`;
+  document.getElementById('chart').innerHTML = g;
+  document.getElementById('rows').innerHTML = STUDIES.map(d =>
+    `<tr><td>${d.s}${d.mixed ? ' <span class="pill">mixed</span>' : ''}</td><td>${d.inputs}</td><td>${d.lab}</td><td class="r">${d.lt ? '&lt; ' + d.hi : (d.hi > d.lo ? d.lo + '–' + d.hi : d.hi)}</td><td>${d.out}</td></tr>`).join('');
+})();
+</script>
+
+</body></html>

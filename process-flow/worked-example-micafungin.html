@@ -1,0 +1,299 @@
+<title>Micafungin Impurity Method</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<!-- made by Akshay Agrawal, intern at DRL -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a bench walk-through of one real impurity method, one numbered step per panel, source tags on every line; charts drawn from the paper's tables */
+:root{
+  --bg:#f6f6f3; --surface:#ffffff; --ink:#1b1f24; --muted:#5e6570; --line:#dcdcd6; --grid:#ecece7;
+  --accent:#6b4bb8; --accent-soft:#efeafa;
+  --ok:#1b7a3d; --ok-soft:#e2f3e7; --gap:#b4500a; --gap-soft:#fcebdc; --out-soft:#efefea;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"Inter",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121315; --surface:#1a1c1f; --ink:#e8e8e4; --muted:#a3a6ab; --line:#2f3236; --grid:#26292c;
+  --accent:#a68cf0; --accent-soft:#2a2340;
+  --ok:#5fca8c; --ok-soft:#14301f; --gap:#f2a24c; --gap-soft:#3b2814; --out-soft:#25272a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121315; --surface:#1a1c1f; --ink:#e8e8e4; --muted:#a3a6ab; --line:#2f3236; --grid:#26292c;
+  --accent:#a68cf0; --accent-soft:#2a2340;
+  --ok:#5fca8c; --ok-soft:#14301f; --gap:#f2a24c; --gap-soft:#3b2814; --out-soft:#25272a; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px}
+.wrap{max-width:1080px;margin:0 auto;display:grid;gap:22px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:clamp(1.6rem,3.4vw,2.3rem);font-weight:700}
+h2{font-size:1.2rem;font-weight:600}
+h3{font-size:1rem;font-weight:600}
+p{margin:0} .muted{color:var(--muted)} .mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.lede{max-width:72ch;color:var(--muted)}
+.src{font-size:.85rem;color:var(--muted);max-width:90ch} a{color:var(--accent)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;display:grid;gap:14px;min-width:0}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px}
+.num{font-family:var(--f-mono);font-size:1.4rem;color:var(--accent);line-height:1.1}
+.body{display:grid;gap:12px;min-width:0}
+.phase{display:inline-flex;font-size:.74rem;font-weight:600;color:var(--muted);border:1px solid var(--line);padding:1px 9px;border-radius:999px;width:max-content;max-width:100%}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.kv div{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:2px}
+.kv span{font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-family:var(--f-mono)}
+.kv b{font-weight:600}
+.note{font-size:.9rem;padding:10px 12px;border-radius:8px;background:var(--gap-soft)}
+.note b{color:var(--gap)}
+.good{font-size:.9rem;padding:10px 12px;border-radius:8px;background:var(--ok-soft)}
+.good b{color:var(--ok)}
+.why{font-size:.9rem;padding:10px 12px;border-radius:8px;background:var(--accent-soft)}
+.why b{color:var(--accent)}
+.tag{display:inline-block;font-family:var(--f-mono);font-size:.68rem;padding:0 6px;border-radius:4px;vertical-align:1px;letter-spacing:.03em;white-space:nowrap}
+.tag.p{background:var(--accent-soft);color:var(--accent)} .tag.t{background:var(--out-soft);color:var(--muted)} .tag.c{background:var(--gap-soft);color:var(--gap)}
+ol.do{margin:0;padding-left:22px;display:grid;gap:8px;max-width:82ch} ol.do li{padding-left:4px}
+ol.timeline{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+ol.timeline li{border-top:3px solid var(--accent);padding-top:8px;display:grid;gap:2px;font-size:.84rem}
+ol.timeline span{color:var(--muted)}
+@media (max-width:820px){ol.timeline{grid-template-columns:repeat(2,minmax(0,1fr))}.step{grid-template-columns:30px minmax(0,1fr)}}
+.scroll{overflow-x:auto}
+svg.chart{display:block;width:100%;height:auto;min-width:560px}
+figure{margin:0;display:grid;gap:8px;min-width:0}
+figcaption{font-size:.85rem;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:.86rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 10px;border-top:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:500;border-top:0;white-space:nowrap}
+td.n{text-align:right;white-space:nowrap} th.n{text-align:right}
+tr.crit td{background:var(--gap-soft)}
+.trial{display:grid;grid-template-columns:90px minmax(0,1fr);gap:12px;border:1px solid var(--line);border-radius:8px;padding:12px}
+.trial .lab{font-family:var(--f-mono);font-size:.78rem;color:var(--muted)}
+.trial.win{border-color:var(--ok)}
+@media (max-width:560px){.trial{grid-template-columns:1fr}}
+ul{margin:0;padding-left:20px;display:grid;gap:6px;max-width:82ch}
+</style>
+
+<div class="wrap">
+  <header style="display:grid;gap:10px">
+    <h1>Building an impurity method for micafungin, at the bench</h1>
+    <p class="lede">One real, published HPLC related-substances method, followed from the first idea to batch testing, the way the analytical scientist does it. No software picks the runs here: every decision is the scientist's.</p>
+    <p class="src">Source: Zhu S. et al., "Development and validation of a stability-indicating HPLC method for the determination of related substances of micafungin sodium in drug substances", <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3855999/">Int. J. Mol. Sci. 14, 21202 (2013)</a>. Tags: <span class="tag p">paper</span> the paper states it · <span class="tag t">typical</span> normal lab practice the paper does not spell out · <span class="tag c">calc</span> worked out from the paper's numbers. Grey pills match the phases on the method development flow page.</p>
+    <ol class="timeline" aria-label="Typical timeline">
+      <li><b>Week 1</b><span>Research, buffers, samples, first trials</span></li>
+      <li><b>Week 1–2</b><span>Trials until peaks are sharp and apart</span></li>
+      <li><b>Week 2</b><span>Lock the method, stress the drug</span></li>
+      <li><b>Week 3–4</b><span>Validation</span></li>
+      <li><b>Then</b><span>Test real batches, hand to QC</span></li>
+    </ol>
+    <p class="src">Timeline is typical for this kind of work; the paper gives no dates. <span class="tag t">typical</span></p>
+  </header>
+
+  <section class="panel">
+    <div class="step"><div class="num">1</div><div class="body">
+      <h2>Why the method is needed and what it must do</h2><span class="phase">Phase 0 · Define the target</span>
+      <ol class="do">
+        <li>The drug: <b>micafungin sodium</b>, an antifungal. A large molecule: C₅₆H₇₀N₉NaO₂₃S, molecular weight 1292. <span class="tag p">paper</span></li>
+        <li>The problem: no published HPLC method could separate micafungin from its related substances and degradation products. <span class="tag p">paper</span></li>
+        <li>Six known impurities to separate and measure: <b>imp-1 to imp-6</b>, available as reference materials. <span class="tag p">paper</span></li>
+        <li>Must be <b>stability-indicating</b>: also separate anything new that forms when the drug breaks down. <span class="tag p">paper</span></li>
+        <li>Must see impurities down to the <b>0.05 %</b> reporting threshold. <span class="tag p">paper</span></li>
+      </ol>
+      <p class="muted">This is a drug substance (the pure API powder), not a tablet, so there is no placebo to worry about. <span class="tag p">paper</span></p>
+    </div></div>
+  </section>
+
+  <section class="panel">
+    <div class="step"><div class="num">2</div><div class="body">
+      <h2>Make the solutions</h2><span class="phase">Phase 2 · Prepare samples</span>
+      <h3>Diluent (what every sample is dissolved in)</h3>
+      <ol class="do">
+        <li>Phosphate buffer: <b>2.72 g KH₂PO₄ + 2.84 g Na₂HPO₄</b> in ultrapure water, made to 1000 mL. <span class="tag p">paper</span></li>
+        <li>Mix buffer and acetonitrile <b>1 : 1</b>, adjust to <b>pH 6.5</b> with phosphoric acid. <span class="tag p">paper</span></li>
+      </ol>
+      <h3>Stock solutions</h3>
+      <ol class="do">
+        <li>Micafungin and each of imp-1 to imp-6 at <b>1000 µg/mL</b> in diluent: for example 25 mg in a 25 mL volumetric flask. Store at <b>4 °C</b>. <span class="tag p">paper</span> <span class="tag c">calc</span></li>
+      </ol>
+      <h3>The three solutions injected most</h3>
+      <div class="kv">
+        <div><span>Blank</span><b>Diluent only</b><small class="muted">shows which bumps come from the solvent, not the drug</small></div>
+        <div><span>Test sample</span><b>Micafungin 1000 µg/mL</b><small class="muted">made fresh, filtered through 0.22 µm</small></div>
+        <div><span>Spiked (resolution) solution</span><b>Micafungin 1000 µg/mL + each impurity at 0.5 % (5 µg/mL)</b><small class="muted">e.g. 25 mg drug + 125 µL of each impurity stock, to 25 mL</small></div>
+      </div>
+      <p class="why"><b>Why spike at 0.5 %:</b> real impurity levels are tiny. Adding a known amount of each impurity makes every peak big enough to see where it comes out and how well it is separated from its neighbours. <span class="tag t">typical</span></p>
+    </div></div>
+  </section>
+
+  <section class="panel">
+    <div class="step"><div class="num">3</div><div class="body">
+      <h2>Trial and error: finding conditions that give sharp, separate peaks</h2><span class="phase">Phase 3 · Scouting</span>
+      <p>The paper describes this part briefly: it tested the diluent, buffer, buffer strength, organic solvent and their ratio, but reports only two trials. <span class="tag p">paper</span></p>
+      <div class="trial"><div class="lab">Trial A</div><div style="display:grid;gap:6px">
+        <p><b>Water with methanol, or water with acetonitrile, no buffer.</b> <span class="tag p">paper</span></p>
+        <p>Result: <b>poor peak shapes.</b> <span class="tag p">paper</span></p>
+        <p class="muted">Why it fails, as a scientist reads it: micafungin carries a charged sulfate group. Without a buffer the charge is not held steady, so molecules interact with the column unevenly and peaks smear and tail. <span class="tag t">typical</span></p>
+      </div></div>
+      <div class="trial win"><div class="lab">Trial B ✓</div><div style="display:grid;gap:6px">
+        <p><b>0.01 M sodium dihydrogen phosphate + 0.05 M sodium perchlorate at pH 2.9, with acetonitrile 38 %.</b> <span class="tag p">paper</span></p>
+        <p>Result: <b>best peak shape</b>. Acetonitrile gave better shapes than methanol. This became the method. <span class="tag p">paper</span></p>
+        <p class="muted">Why it works: low pH (2.9) keeps the charges steady and quiets the column's own charged silica sites; perchlorate is a salt that sharpens peaks of charged molecules. <span class="tag t">typical</span></p>
+      </div></div>
+      <p class="note"><b>Not shown in the paper:</b> any column screening (only one column is named), any gradient, or any pH or temperature trials. In a full development a scientist would normally screen 3–6 columns and both pH extremes first. <span class="tag t">typical</span></p>
+    </div></div>
+  </section>
+
+  <section class="panel">
+    <div class="step"><div class="num">4</div><div class="body">
+      <h2>Lock the method: the exact recipe</h2><span class="phase">Phase 5–6 · Optimize and lock</span>
+      <h3>Mobile phase</h3>
+      <ol class="do">
+        <li>Buffer: <b>1.20 g sodium dihydrogen phosphate + 6.15 g sodium perchlorate</b> in water to 1000 mL; adjust to <b>pH 2.9</b> with phosphoric acid. <span class="tag p">paper</span></li>
+        <li>Mix <b>buffer 62 : acetonitrile 38</b>: for 1 L, 620 mL buffer + 380 mL acetonitrile. <span class="tag p">paper</span> <span class="tag c">calc</span></li>
+        <li>Filter through a <b>0.45 µm</b> membrane, degas in an ultrasonic bath. <span class="tag p">paper</span></li>
+      </ol>
+      <div class="kv">
+        <div><span>Instrument</span><b>Agilent HP1100 with diode-array detector</b><small class="muted">ChemStation software</small></div>
+        <div><span>Column</span><b>Agilent Zorbax SB-C18</b><small class="muted">250 × 4.6 mm, 5 µm</small></div>
+        <div><span>Mode</span><b>Isocratic</b><small class="muted">same mobile phase the whole run</small></div>
+        <div><span>Flow · temperature</span><b>1.0 mL/min · 45 °C</b></div>
+        <div><span>Detection · injection</span><b>210 nm · 10 µL</b></div>
+        <div><span>Run length</span><b>last peak at 42.8 min</b><small class="muted">so about 45–50 min per injection</small></div>
+      </div>
+      <p class="why"><b>Why 45 °C:</b> micafungin is a big molecule that moves slowly through the column's pores. Heat speeds that up, giving sharper peaks and lower pressure on a long 250 mm column. <span class="tag t">typical</span></p>
+      <h3>Before the first injection each day</h3>
+      <ol class="do">
+        <li>Install the column, set 45 °C, pump mobile phase at 1.0 mL/min for <b>30–60 min</b> until pressure and baseline are flat. <span class="tag t">typical</span></li>
+        <li>Build the sequence: blank → spiked solution × 5 (system suitability) → samples → spiked solution again at the end as a check. <span class="tag t">typical</span></li>
+        <li>About <b>45–50 min per injection</b>, so 5 system-suitability injections alone take around 4 hours; long sequences run overnight. <span class="tag c">calc</span></li>
+      </ol>
+    </div></div>
+  </section>
+
+  <section class="panel">
+    <div class="step"><div class="num">5</div><div class="body">
+      <h2>Name every peak and check the separation</h2><span class="phase">Phase 4 · Identify peaks</span>
+      <ol class="do">
+        <li>Inject each impurity standard and note where it comes out; assign peaks by retention time and by <b>relative retention time (RRT)</b>: the peak's time divided by micafungin's. <span class="tag p">paper</span></li>
+        <li>Inject the spiked solution <b>5 times</b> and measure each peak: retention time, plate count (sharpness), symmetry and resolution from the peak before it. <span class="tag p">paper</span></li>
+        <li>Use the diode-array detector to check the micafungin peak is pure (one compound only). <span class="tag p">paper</span></li>
+      </ol>
+      <figure>
+        <div class="scroll"><svg class="chart" id="chrom" viewBox="0 0 760 300" role="img" aria-label="Chromatogram of the spiked solution: imp-1 at 14.5 min, imp-2 at 23.1, imp-3 at 28.6, imp-4 at 30.3, micafungin at 33.5, imp-5 at 36.9, imp-6 at 42.8 min. The closest pair is imp-3 and imp-4, resolution 1.65."></svg></div>
+        <figcaption>Spiked solution, redrawn from the paper's retention times and plate counts. Impurity heights are equal for readability; the micafungin peak is about 200 times taller and is cut off. Numbers between peaks are resolution. <span class="tag c">calc</span></figcaption>
+      </figure>
+      <div class="scroll"><table>
+        <thead><tr><th>Peak</th><th class="n">Time (min)</th><th class="n">RRT</th><th class="n">Rs from previous</th><th class="n">Plates</th><th class="n">Symmetry</th><th class="n">RSD of time (%)</th></tr></thead>
+        <tbody id="sst"></tbody>
+      </table></div>
+      <p class="note"><b>A scientist would flag:</b> imp-3 and imp-4 are only <b>Rs 1.65</b> apart. That passes baseline separation (1.5) but not the 2.0 many labs want. This pair decides whether the method is robust. The paper does not state numeric pass limits for system suitability. <span class="tag p">paper</span></p>
+    </div></div>
+  </section>
+
+  <section class="panel">
+    <div class="step"><div class="num">6</div><div class="body">
+      <h2>Stress the drug on purpose (forced degradation)</h2><span class="phase">Phase 2 / 8 · Stress testing for specificity</span>
+      <p>Goal: break some of the drug in every likely way, then prove the method separates every breakdown product from micafungin.</p>
+      <ol class="do">
+        <li>For each condition, take <b>25 mg</b> of drug and make up to 25 mL with diluent (about 1000 µg/mL). <span class="tag p">paper</span></li>
+        <li><b>Acid</b>: 0.1 M HCl, room temperature, 1 h, then neutralize with 5 mL 0.1 M NaOH. <span class="tag p">paper</span></li>
+        <li><b>Base</b>: 0.1 M NaOH, room temperature, 1 h, then neutralize with 0.1 M HCl. <span class="tag p">paper</span></li>
+        <li><b>Water and heat</b>: water at 70 °C for 1 h. <span class="tag p">paper</span></li>
+        <li><b>Oxidation</b>: 3 % hydrogen peroxide, room temperature, 1 h. <span class="tag p">paper</span></li>
+        <li><b>Light</b>: thin layer of powder in a photostability chamber, over 1.2 million lux hours and at least 200 Wh/m² UV, 72 h. <span class="tag p">paper</span></li>
+        <li><b>Dry heat</b>: thin layer in a petri dish at 105 °C for 24 h. <span class="tag p">paper</span></li>
+        <li>Inject every stressed sample, count the new peaks, and check micafungin's peak purity on the diode-array detector. <span class="tag p">paper</span></li>
+      </ol>
+      <figure>
+        <div class="scroll"><svg class="chart" id="stress" viewBox="0 0 760 250" role="img" aria-label="Percent degradation by stress: base 25.1, oxidation 17.6, acid 11.1, light 9.2, water at 70 degrees 5.5, dry heat 5.2."></svg></div>
+        <figcaption>Total degradation and number of impurity peaks under each stress. The usual aim is 5–20 % breakdown (shaded band): enough to reveal weak spots without destroying the molecule. Base overshot it. Purity of the micafungin peak stayed at 0.9997 or higher in every case.</figcaption>
+      </figure>
+      <p class="note"><b>A scientist would flag:</b> the largest breakdown product (RRT about 0.36, up to <b>13.3 %</b> under base) is not one of the six known impurities and was not identified. The normal next step is LC-MS to find out what it is. The paper also reports no mass balance. <span class="tag p">paper</span> <span class="tag t">typical</span></p>
+    </div></div>
+  </section>
+
+  <section class="panel">
+    <div class="step"><div class="num">7</div><div class="body">
+      <h2>Validation: prove the method works, by the book</h2><span class="phase">Phase 8 · Validation (ICH Q2)</span>
+      <div class="scroll"><table>
+        <thead><tr><th>Test</th><th>What the scientist does</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td><b>Specificity</b></td><td>Inject blank, drug and spiked solution; check nothing in the blank lands on an impurity peak. Stressed samples from step 6.</td><td>No interference; drug peak pure under every stress <span class="tag p">paper</span></td></tr>
+          <tr><td><b>LOD / LOQ</b></td><td>Dilute each impurity until the peak is 3× the noise (LOD) and 10× the noise (LOQ). Inject at LOQ several times to check repeatability.</td><td>LOQ 0.19–0.35 µg/mL (about 0.02–0.04 % of the drug), RSD at LOQ 1.15–1.83 % <span class="tag p">paper</span> <span class="tag c">calc</span></td></tr>
+          <tr><td><b>Linearity</b></td><td>7 levels per impurity from LOQ to 150 % of the 0.5 % level (up to 7.5 µg/mL); plot area against amount.</td><td>Straight lines, r &gt; 0.999 for all <span class="tag p">paper</span></td></tr>
+          <tr><td><b>Accuracy</b></td><td>Spike each impurity into the drug at 0.25 %, 0.5 % and 0.75 %, 3 preparations each; measure how much comes back.</td><td>Recovery 98.2–102.0 % <span class="tag p">paper</span></td></tr>
+          <tr><td><b>Precision</b></td><td>Analyst 1: 6 preparations of the spiked sample. Analyst 2: 6 more on a different day and a different instrument.</td><td>RSD 0.16–0.34 % same day; 0.28–0.55 % across both <span class="tag p">paper</span></td></tr>
+          <tr><td><b>Solution stability</b></td><td>Re-inject the same solutions every 6 h for 48 h.</td><td>Stable for 48 h, impurity RSD under 1.0 % <span class="tag p">paper</span></td></tr>
+        </tbody>
+      </table></div>
+    </div></div>
+  </section>
+
+  <section class="panel">
+    <div class="step"><div class="num">8</div><div class="body">
+      <h2>Robustness: wobble each setting and see if it still separates</h2><span class="phase">Phase 7 · Robustness</span>
+      <ol class="do">
+        <li>Change one setting at a time, a little either side: flow <b>0.9 / 1.1 mL/min</b>, temperature <b>40 / 50 °C</b>, acetonitrile <b>37 / 39 %</b>, pH <b>2.7 / 3.1</b>. <span class="tag p">paper</span></li>
+        <li>Inject the spiked solution under each and re-measure resolution. <span class="tag p">paper</span></li>
+      </ol>
+      <figure>
+        <div class="scroll"><svg class="chart" id="robust" viewBox="0 0 760 260" role="img" aria-label="Resolution of the closest pair under each change: normal 1.65, flow 0.9 1.64, flow 1.1 1.54, pH 2.7 1.55, pH 3.1 1.47, acetonitrile 37 percent 1.46, acetonitrile 39 percent 1.28."></svg></div>
+        <figcaption>Resolution at the closest pair (the imp-4 peak) under each change, from the paper's robustness table. Dashed line: 1.5, baseline separation. The paper's table does not itemize this pair for the 40 / 50 °C runs. <span class="tag p">paper</span></figcaption>
+      </figure>
+      <p class="note"><b>A scientist would flag:</b> one percent more acetonitrile (39 %) drops the closest pair to <b>Rs 1.28</b>, below baseline separation. The paper calls resolution "not significantly affected". A reviewer would ask for a tighter mobile-phase tolerance (say 38 ± 0.5 %) or more work on that pair. <span class="tag t">typical</span></p>
+    </div></div>
+  </section>
+
+  <section class="panel">
+    <div class="step"><div class="num">9</div><div class="body">
+      <h2>Use it: test real batches</h2><span class="phase">Phase 9 · Routine use</span>
+      <ol class="do">
+        <li>Test bulk lots of micafungin with the final method. <span class="tag p">paper</span></li>
+        <li>Result: each individual impurity <b>below 0.20 %</b>, total impurities <b>below 0.40 %</b>. <span class="tag p">paper</span></li>
+        <li>Hand the method, validation report and system suitability rules to the QC lab, which repeats key tests before using it on every batch. <span class="tag t">typical</span></li>
+      </ol>
+    </div></div>
+  </section>
+
+  <section class="panel">
+    <h2>What this real example teaches</h2>
+    <ul>
+      <li><b>Most of the effort is not choosing settings.</b> Solutions, sequences, stress tests and validation fill the weeks; the "find the conditions" part is one step among nine.</li>
+      <li><b>One pair decides everything.</b> imp-3 / imp-4 at Rs 1.65 is the weak point in system suitability and in robustness.</li>
+      <li><b>Peak names come from injecting each standard alone</b> and using relative retention time. Unknown breakdown products need LC-MS.</li>
+      <li><b>Published methods skip steps.</b> No column screening, no gradient, no mass balance here: gaps a reviewer would question.</li>
+      <li><b>The trial-and-error part (step 3) is where a smarter way of choosing runs would help most</b>, and it is exactly the part papers report least.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+const S=(t,a,c='')=>`<${t} ${Object.entries(a).map(([k,v])=>`${k}="${v}"`).join(' ')}>${c}</${t}>`;
+const P=[['imp-1',14.50,14010,null,0.44,1.08,0.34],['imp-2',23.12,14700,13.11,0.69,1.12,0.30],['imp-3',28.63,15588,7.55,0.85,1.22,0.27],['imp-4',30.34,17556,1.65,0.91,1.24,0.23],['micafungin',33.51,18109,3.18,1.00,1.09,0.21],['imp-5',36.88,18299,3.22,1.10,1.11,0.19],['imp-6',42.77,17666,4.87,1.27,1.22,0.17]];
+document.getElementById('sst').innerHTML=P.map(p=>`<tr class="${p[0]==='imp-4'?'crit':''}"><td>${p[0]==='micafungin'?'<b>micafungin</b>':p[0]}</td><td class="n">${p[1].toFixed(2)}</td><td class="n">${p[4].toFixed(2)}</td><td class="n">${p[3]===null?'–':p[3].toFixed(2)}</td><td class="n">${p[2].toLocaleString('en')}</td><td class="n">${p[5].toFixed(2)}</td><td class="n">${p[6].toFixed(2)}</td></tr>`).join('');
+
+/* chromatogram from tR and N: sigma = tR / sqrt(N) */
+(()=>{const L=40,R=20,T=34,B=66,W=760-L-R,H=300-T-B,t0=10,t1=46,x=t=>L+(t-t0)/(t1-t0)*W,base=T+H,imp=H*0.55;let pts=[];
+ for(let t=t0;t<=t1;t+=0.02){let y=0;P.forEach(p=>{const s=p[1]/Math.sqrt(p[2]);const h=p[0]==='micafungin'?H*1.6:imp;y+=h*Math.exp(-0.5*((t-p[1])/s)**2)});pts.push(`${x(t).toFixed(1)},${(base-Math.min(y,H+12)).toFixed(1)}`)}
+ let s='';[10,15,20,25,30,35,40,45].forEach(t=>{s+=S('line',{x1:x(t),x2:x(t),y1:base,y2:base+5,style:'stroke:var(--muted)'});s+=S('text',{x:x(t),y:base+36,'font-size':11,'text-anchor':'middle',style:'fill:var(--muted)'},t)});
+ s+=S('text',{x:L+W/2,y:base+54,'font-size':11,'text-anchor':'middle',style:'fill:var(--muted)'},'time (min)');
+ s+=S('line',{x1:L,x2:L+W,y1:base,y2:base,style:'stroke:var(--muted)'});
+ s+=S('polyline',{points:pts.join(' '),fill:'none',style:'stroke:var(--accent)','stroke-width':1.8});
+ P.forEach(p=>{const top=p[0]==='micafungin'?T-14:base-imp-8;s+=S('text',{x:x(p[1]),y:top,'font-size':11,'text-anchor':'middle','font-weight':p[0]==='micafungin'?600:400,style:'fill:var(--ink)'},p[0]==='micafungin'?'micafungin (cut off)':p[0])});
+ P.forEach((p,i)=>{if(i===0)return;const prev=P[i-1],mx=(x(p[1])+x(prev[1]))/2,crit=p[3]<2;s+=S('text',{x:mx,y:base+18,'font-size':10.5,'text-anchor':'middle','font-weight':crit?700:400,style:`fill:var(${crit?'--gap':'--muted'})`},`Rs ${p[3]}`)});
+ document.getElementById('chrom').innerHTML=s})();
+
+/* forced degradation bars */
+(()=>{const d=[['Base',25.1,9],['Oxidation',17.6,4],['Acid',11.1,5],['Light',9.2,3],['Water 70 °C',5.5,5],['Dry heat',5.2,3]];
+ const L=110,R=120,T=10,rowH=34,W=760-L-R,x=v=>L+v/30*W;let s='';
+ s+=S('rect',{x:x(5),y:T,width:x(20)-x(5),height:rowH*d.length,style:'fill:var(--ok-soft)'});
+ s+=S('text',{x:(x(5)+x(20))/2,y:T+rowH*d.length+16,'font-size':11,'text-anchor':'middle',style:'fill:var(--ok)'},'target 5–20 %');
+ [0,10,20,30].forEach(v=>{s+=S('text',{x:x(v),y:T+rowH*d.length+32,'font-size':11,'text-anchor':'middle',style:'fill:var(--muted)'},v+' %')});
+ d.forEach((r,i)=>{const y=T+i*rowH+8;s+=S('text',{x:L-10,y:y+13,'font-size':12,'text-anchor':'end',style:'fill:var(--ink)'},r[0]);
+  s+=S('rect',{x:L,y,width:x(r[1])-L,height:18,rx:3,style:'fill:var(--accent)'},`<title>${r[0]}: ${r[1]} % degraded, ${r[2]} impurity peaks</title>`);
+  s+=S('text',{x:x(r[1])+8,y:y+13,'font-size':12,style:'fill:var(--ink)'},`${r[1]} % · ${r[2]} peaks`)});
+ document.getElementById('stress').innerHTML=s})();
+
+/* robustness bars */
+(()=>{const d=[['Normal method',1.65],['Flow 0.9 mL/min',1.64],['Flow 1.1 mL/min',1.54],['pH 2.7',1.55],['pH 3.1',1.47],['Acetonitrile 37 %',1.46],['Acetonitrile 39 %',1.28]];
+ const L=140,R=60,T=10,rowH=30,W=760-L-R,x=v=>L+v/2*W;let s='';
+ d.forEach((r,i)=>{const y=T+i*rowH+6,low=r[1]<1.5;s+=S('text',{x:L-10,y:y+13,'font-size':12,'text-anchor':'end',style:'fill:var(--ink)','font-weight':i===0?600:400},r[0]);
+  s+=S('rect',{x:L,y,width:x(r[1])-L,height:18,rx:3,style:`fill:var(${low?'--gap':'--accent'})`},`<title>${r[0]}: Rs ${r[1]}</title>`);
+  s+=S('text',{x:x(r[1])+8,y:y+13,'font-size':12,'font-weight':low?700:400,style:`fill:var(${low?'--gap':'--ink'})`},r[1].toFixed(2))});
+ const yb=T+rowH*d.length+4;s+=S('line',{x1:x(1.5),x2:x(1.5),y1:T,y2:yb,style:'stroke:var(--muted)','stroke-dasharray':'4 4'});
+ s+=S('text',{x:x(1.5),y:yb+16,'font-size':11,'text-anchor':'middle',style:'fill:var(--muted)'},'1.5 baseline');
+ [0,0.5,1,2].forEach(v=>s+=S('text',{x:x(v),y:yb+16,'font-size':11,'text-anchor':'middle',style:'fill:var(--muted)'},v));
+ document.getElementById('robust').innerHTML=s})();
+</script>

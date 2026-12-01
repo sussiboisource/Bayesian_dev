@@ -1,0 +1,12 @@
+repeat 1/20: first good run at 9
+Traceback (most recent call last):
+  File "C:\Users\ASUS\Projects\Bayesian IPDO\backend\replay.py", line 141, in <module>
+    if __name__ == "__main__":
+        ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ASUS\Projects\Bayesian IPDO\backend\replay.py", line 122, in main
+    v1 = []
+    
+  File "C:\Users\ASUS\Projects\Bayesian IPDO\backend\replay.py", line 108, in replay
+    nxt = opt.suggest(campaign, setup, min(batch, budget - len(picked)), seed=seed, cands=pool)
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: re-suggested a run

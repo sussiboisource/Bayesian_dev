@@ -1,0 +1,19 @@
+# private / not for this repo
+expert-input/
+reference/
+.claude/
+CLAUDE.md
+graphify-out/
+
+# copyrighted papers (cite, don't redistribute)
+papers/*.pdf
+papers/*.xml
+
+# generated / large: rebuild with the commands in README.md
+fullgrid/*.db
+backend/*.db
+fullgrid/todo_*.txt
+wireframes__1_.html
+
+__pycache__/
+*.pyc

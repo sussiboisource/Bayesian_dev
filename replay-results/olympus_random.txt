@@ -1,0 +1,25 @@
+repeat 1/20: first good run at 12
+repeat 2/20: first good run at 5
+repeat 3/20: first good run at 12
+repeat 4/20: first good run at 16
+repeat 5/20: first good run at 13
+repeat 6/20: first good run at 4
+repeat 7/20: first good run at 6
+repeat 8/20: first good run at 8
+repeat 9/20: first good run at 21
+repeat 10/20: first good run at 14
+repeat 11/20: first good run at 2
+repeat 12/20: first good run at 10
+repeat 13/20: first good run at 16
+repeat 14/20: first good run at 6
+repeat 15/20: first good run at 5
+repeat 16/20: first good run at 16
+repeat 17/20: first good run at 1
+repeat 18/20: first good run at 20
+repeat 19/20: first good run at 7
+repeat 20/20: first good run at 12
+olympus: 1007 real runs, 51 good; budget 30; 20 repeats, 5 random starts, variant base, batch 1
+starts already contained a good run: 25%
+v1       median runs to first good run 11.0 | within 8: 45% | within 12: 65% | within 30: 100%
+random   median runs to first good run 14.0 | within 8: 34% | within 12: 46% | within 30: 79%
+v1 per repeat: [12, 5, 12, 16, 13, 4, 6, 8, 21, 14, 2, 10, 16, 6, 5, 16, 1, 20, 7, 12]

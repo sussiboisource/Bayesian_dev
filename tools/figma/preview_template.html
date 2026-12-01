@@ -1,0 +1,216 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<!-- made by Akshay Agrawal, intern at DRL -->
+<title>Figma Prototype Preview</title>
+<style>
+:root{--bg:#1e1e1e;--bar:#2c2c2c;--line:#3d3d3d;--ink:#e6e6e6;--mute:#a0a0a0;--blue:#0d99ff;--warn:#f2994a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;gap:10px;padding:8px 16px;background:var(--bar);border-bottom:1px solid var(--line);flex-wrap:wrap}
+header b{font-weight:600}
+select,button.ui{background:#383838;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 10px;font:inherit;cursor:pointer}
+button.ui:hover,select:hover{border-color:#5a5a5a}
+button.ui[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+#pendBtn.has{border-color:var(--warn);color:var(--warn)}
+.sp{flex:1}.hint{color:var(--mute)}
+main{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+#device{position:relative;overflow:hidden;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#scroller{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+#scroller::-webkit-scrollbar{display:none}
+#stage{position:relative;overflow:hidden}
+.layer{position:absolute;left:0;top:0;overflow:hidden;background:#faf5f5}
+.layer iframe{border:0;display:block;transform-origin:0 0;width:1920px}
+#ovl{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:10}
+#scroller{z-index:0}
+#ovlIn{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;font-family:"Open Sans",sans-serif;color:#212529}
+.ov{position:absolute;inset:0}.ov.back{background:rgba(0,0,0,.35)}
+.card{position:absolute;background:#fff;box-shadow:0 8px 28px rgba(0,0,0,.18)}
+.toast{left:730px;top:88px;width:460px;height:64px;border-radius:12px}
+.toast i{position:absolute;left:16px;top:18px;width:28px;height:28px;border-radius:14px;background:rgba(48,171,48,.15)}
+.toast i svg{position:absolute;left:6px;top:6px}
+.toast b{position:absolute;left:56px;top:12px;font-size:13.6px;font-weight:700;white-space:nowrap}
+.toast span{position:absolute;left:56px;top:33px;font-size:12px;color:#6c757d;white-space:nowrap}
+.dialog{left:690px;top:50%;transform:translateY(-50%);width:540px;border-radius:16px;padding:24px 28px 28px}
+.dialog h2{margin:0;font-size:19.2px;line-height:26px;font-weight:700}
+.dialog p{margin:14px 0 0;font-size:13px;color:#495057}
+.dialog .row{display:flex;justify-content:flex-end;gap:16px;margin-top:28px}
+.pill{width:150px;height:35px;border-radius:17.5px;font:13.6px "Open Sans",sans-serif;cursor:pointer;border:1px solid #4c48f7;background:#fff;color:#4c48f7}
+.pill.pri{color:#fff;border-color:rgba(255,255,255,.3);background:linear-gradient(105deg,rgba(105,0,239,.75),rgba(76,72,247,.75));box-shadow:0 4px 16px rgba(76,72,247,.25)}
+.loading{left:710px;top:420px;width:500px;height:150px;border-radius:16px}
+.loading h2{position:absolute;left:28px;top:24px;margin:0;font-size:19.2px;font-weight:700;line-height:26px}
+.loading p{position:absolute;left:28px;top:60px;width:444px;margin:0;font-size:13px;color:#495057}
+.loading .tr{position:absolute;left:28px;top:108px;width:444px;height:8px;border-radius:4px;background:#e9ecef;overflow:hidden}
+.loading .bar{height:8px;border-radius:4px;background:linear-gradient(90deg,#6900ef,#4c48f7)}
+aside{position:fixed;right:16px;top:56px;width:min(420px,calc(100vw - 32px));max-height:calc(100vh - 80px);overflow:auto;background:var(--bar);border:1px solid var(--line);border-radius:10px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:5}
+aside h3{margin:12px 0 6px;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+aside h3:first-child{margin-top:0}
+aside ul{margin:0;padding-left:18px}aside li{margin:2px 0;word-break:break-word}
+aside code{color:var(--warn)}
+</style></head><body>
+<header>
+  <b>Figma prototype · staging</b>
+  <select id=sel title="Jump to frame"></select>
+  <button class=ui id=restart title="Restart (R)">Restart</button>
+  <button class=ui id=showPend aria-pressed=false title="Outline hotspots not yet in Figma">Mark pending</button>
+  <button class=ui id=pendBtn>Pending for Figma</button>
+  <span class=sp></span>
+  <span class=hint>Click empty space to flash the hotspots, as in Figma Present</span>
+</header>
+<main><div id=device><div id=scroller><div id=stage></div></div><div id=ovl><div id=ovlIn></div></div></div></main>
+<aside id=pend hidden></aside>
+<script>
+/*DATA*/
+const $=id=>document.getElementById(id);
+const FR=Object.fromEntries(F.FRAMES.map(f=>[f.k,f]));
+const EASE={EASE_OUT:'ease-out',EASE_IN_AND_OUT:'ease-in-out'};
+const stage=$('stage'),scr=$('scroller'),dev=$('device'),ovl=$('ovl'),ovlIn=$('ovlIn');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const layers={},MISSING=[];let s=1,cur=null,busy=false,ovT=0,showPend=false;
+// Open Sans for the overlays, taken from the pages' own @font-face rules
+{const st=document.createElement('style');st.textContent=(HEAD.match(/@font-face\s*\{[^}]*\}/g)||[]).filter(r=>/Open Sans/i.test(r)).join('\n');document.head.appendChild(st)}
+
+const IN_CSS=`html{overflow:hidden!important}[data-hs]{cursor:pointer!important}
+.hs-flash [data-hs]{outline:2px solid rgba(13,153,255,.75)!important;outline-offset:1px;background-color:rgba(13,153,255,.12)!important}
+.show-pending [data-pending]{outline:2px dashed #f2994a!important;outline-offset:2px}
+.pv-opts{position:absolute;z-index:50;background:#fff;border:1px solid #dee2e6;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.12);padding:4px 4px 2px;font-family:"Open Sans",sans-serif}
+.pv-opt{position:relative;height:34px;margin-bottom:2px;border-radius:4px;padding:6px 12px;font-size:14.4px;line-height:22px;color:#212529;cursor:pointer;white-space:nowrap}
+.pv-opt.note{height:52px}.pv-opt.sel{background:#ece9ff;color:#4c48f7;font-weight:700}
+.pv-opt.dis{color:#adb5bd;cursor:default}.pv-opt small{position:absolute;left:12px;top:30px;font-size:11px;line-height:15px;color:#6c757d;font-weight:400}
+.pv-opt em{position:absolute;right:12px;top:9px;font-size:11px;line-height:15px;color:#30ab30;font-weight:700;font-style:normal}
+.pv-caret{position:absolute;width:1px;height:16px;background:#212529;pointer-events:none}
+.pv-file{display:flex!important;align-items:center;padding:0!important;overflow:hidden}
+.pv-file .fb{align-self:stretch;display:flex;align-items:center;padding:0 12px;background:#f8f9fa;border-right:1px solid #dee2e6}
+.pv-file .fn{margin-left:12px}.pv-file .ok{margin-left:6px;color:#30ab30;font-weight:700}
+.pv-file .pg{position:absolute;left:1px;right:1px;bottom:1px;height:3px;background:#4c48f7}`;
+
+// ---------- frames
+function fit(){s=Math.min((innerWidth-32)/1920,(innerHeight-$('stage').closest('main').getBoundingClientRect().top-16)/1080);
+  dev.style.width=1920*s+'px';dev.style.height=1080*s+'px';ovlIn.style.transform=`scale(${s})`;
+  for(const L of Object.values(layers))size(L);if(cur)stage.style.height=cur.f.h*s+'px'}
+function size(L){L.d.style.width=1920*s+'px';L.d.style.height=L.f.h*s+'px';L.fr.style.height=L.f.h+'px';L.fr.style.transform=`scale(${s})`}
+function layer(k){if(layers[k])return layers[k];
+  const f=FR[k],d=document.createElement('div'),fr=document.createElement('iframe');d.className='layer';d.style.visibility='hidden';
+  fr.title=f.src;d.appendChild(fr);stage.appendChild(d);const L={f,d,fr};
+  L.ready=new Promise(r=>fr.addEventListener('load',()=>{try{wire(L)}catch(e){console.error(e);MISSING.push(k+': '+e.message)}r()},{once:true}));
+  fr.srcdoc=HEAD+PAGES[f.src];layers[k]=L;size(L);return L}
+async function go(k,tr='fade'){if(busy||(cur&&cur.f.k===k))return;busy=true;closeOverlay();
+  const A=cur,B=layer(k);await B.ready;
+  const [type,dir,dur,ease]=F.T[tr],o={duration:dur*1000,easing:EASE[ease]},st=scr.scrollTop;
+  stage.style.height=Math.max(A?A.f.h*s-st:0,B.f.h*s)+'px';scr.scrollTop=0;
+  B.d.style.visibility='visible';B.d.style.zIndex=2;if(A){A.d.style.zIndex=1;A.d.style.transform=`translateY(${-st}px)`}
+  const an=[];
+  if(A&&type==='PUSH'){const x=dir==='LEFT'?1:-1;
+    an.push(B.d.animate([{transform:`translateX(${x*100}%)`},{transform:'none'}],o));
+    an.push(A.d.animate([{transform:`translate(0,${-st}px)`},{transform:`translate(${-x*100}%,${-st}px)`}],o))}
+  else{an.push(B.d.animate([{opacity:0},{opacity:1}],o));if(A&&type==='SMART_ANIMATE')an.push(slidePill(A,B,o))}
+  await wait(o.duration);an.forEach(a=>a&&a.finish());   // timer, not a.finished: hidden tabs pause animations
+  if(A){A.d.style.visibility='hidden';A.d.style.transform=''}
+  stage.style.height=B.f.h*s+'px';cur=B;$('sel').value=k;busy=false}
+// Smart Animate: the same-named active pill slides from the old step to the new one while the frame cross-fades
+function slidePill(A,B,o){const q=L=>L.fr.contentDocument.querySelector('.vh-100 .btn.bg-white');const a=q(A),b=q(B);if(!a||!b)return null;
+  return b.animate([{transform:`translateY(${a.getBoundingClientRect().top-b.getBoundingClientRect().top}px)`},{transform:'none'}],o)}
+
+// ---------- overlays (1920x1080 device space, like Figma overlays)
+function overlay(cls,html,back){closeOverlay();const o=document.createElement('div');o.className='ov'+(back?' back':'');
+  o.innerHTML=`<div class="card ${cls}">${html}</div>`;ovlIn.appendChild(o);ovl.style.pointerEvents='auto';
+  o.animate([{opacity:0},{opacity:1}],{duration:200,easing:'ease-out'});return o}
+function closeOverlay(){clearTimeout(ovT);ovlIn.innerHTML='';ovl.style.pointerEvents='none'}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const CHECK='<svg width=16 height=16 viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" fill=none stroke="#30ab30" stroke-width=2 stroke-linecap=round stroke-linejoin=round /></svg>';
+function toast(key){const [t,sub]=F.TOASTS[key];overlay('toast',`<i>${CHECK}</i><b>${esc(t)}</b><span>${esc(sub)}</span>`);ovT=setTimeout(closeOverlay,1800)}
+function dialog(key){const [t,body,pri,to]=F.DIALOGS[key];
+  const o=overlay('dialog',`<h2>${esc(t)}</h2><p>${esc(body)}</p><div class=row><button class=pill>Close</button><button class="pill pri">${esc(pri)}</button></div>`,true);
+  const [c,g]=o.querySelectorAll('button');c.onclick=closeOverlay;g.onclick=()=>go(to,'left')}
+function loading(){const L=F.LOADING;const o=overlay('loading',`<h2>${esc(L.title)}</h2><p>${esc(L.sub)}</p><div class=tr><div class=bar style="width:${L.w0}px"></div></div>`,true);
+  const bar=o.querySelector('.bar');
+  ovT=setTimeout(()=>{bar.animate([{width:L.w0+'px'},{width:L.w1+'px'}],{duration:L.fill*1000,easing:'ease-in-out',fill:'forwards'});
+    ovT=setTimeout(()=>go(L.to,'fade'),L.fill*1000+L.hold*1000)},L.delay*1000)}
+function act(a){if(a[0]==='nav')go(a[1],a[2]);else if(a[0]==='toast')toast(a[1]);else if(a[0]==='dialog')dialog(a[1]);else if(a[0]==='loading')loading()}
+
+// ---------- hotspots inside a frame's page
+function wire(L){const doc=L.fr.contentDocument,k=L.f.k,step=L.f.step;
+  const st=doc.createElement('style');st.textContent=IN_CSS;doc.head.appendChild(st);
+  if(showPend)doc.documentElement.classList.add('show-pending');
+  const all=sel=>[...doc.querySelectorAll(sel)];
+  const hs=(el,id,fn)=>{if(!el){MISSING.push(k+': '+id);return null}el.dataset.hs=id;if(PENDING.items.includes(id))el.dataset.pending='';
+    el.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();closeLists(doc,el);fn(el)});return el};
+  doc.addEventListener('click',e=>{e.preventDefault();if(e.target.closest('.pv-opts'))return;closeLists(doc);flash(doc)});
+  doc.addEventListener('keydown',e=>e.preventDefault());
+  const ddOf=label=>{const l=all('label').find(l=>l.textContent.replace('*','').trim()===label);return l&&l.parentElement.querySelector('.dropdown-box')};
+  // buttons, top bar, sidebar
+  for(const [lab,a] of Object.entries(F.BUTTONS[k]||{}))hs(all('button').find(b=>b.textContent.trim()===lab),`button:${k}:${lab}`,()=>act(a));
+  for(const [name,a] of Object.entries(F.TOPBAR))hs(all('nav a').find(e=>e.textContent.trim()===name),'topbar',()=>act(a));
+  hs(doc.querySelector('.navbar-brand'),'topbar',()=>act(F.TOPBAR.Home));
+  for(const b of all('.vh-100 li .btn')){const i=F.STEPS.indexOf(b.textContent.trim());   // not-yet-reached steps are already dimmed by the page
+    if(i>=0&&i!==step&&i<=(L.f.reached??step))hs(b,'sidebar',()=>go((L.f.side||{})[i]||F.SIDE[i],'smart'))}
+  // typing fields
+  for(const t of F.TYPING.filter(t=>t.frame===k)){let el;
+    if(t.placeholder)el=doc.querySelector(`input[placeholder="${t.placeholder}"]`);
+    else{const rows=all('.row').filter(r=>[...r.querySelectorAll('.dropdown-box')].some(d=>d.textContent.trim()===t.row)).sort((a,b)=>a.textContent.length-b.textContent.length);
+      el=rows[0]&&[...rows[0].querySelectorAll('input')].find(i=>(i.previousElementSibling||{}).textContent===t.label)}
+    if(el)el.readOnly=true;hs(el,`typing:${k}:${t.placeholder||t.label}`,el=>typeRun(doc,el,t.steps))}
+  // empty file field: uploading, then the same step with the results filled in
+  for(const u of F.UPLOADS.filter(u=>u.frame===k)){const inp=doc.querySelector('input[type=file]');let fake=null;
+    if(inp){fake=doc.createElement('div');fake.className=inp.className+' pv-file position-relative';fake.style.height=inp.offsetHeight+'px';
+      fake.innerHTML='<span class=fb>Choose File</span><span class=fn>No file chosen</span>';inp.replaceWith(fake)}
+    hs(fake,'upload:'+k,async el=>{if(el.dataset.st)return;el.dataset.st=1;const fn=el.querySelector('.fn');
+      fn.textContent='Uploading '+u.file+'…';fn.style.color='#6c757d';el.insertAdjacentHTML('beforeend','<i class=pg></i>');await wait(u.wait*1000);
+      el.querySelector('.pg').remove();fn.textContent=u.file;fn.style.color='#212529';fn.insertAdjacentHTML('afterend','<span class=ok>· uploaded</span>');
+      await wait(500);await go(u.go,'fade');
+      delete el.dataset.st;fn.textContent='No file chosen';el.querySelector('.ok').remove()})}   // back to empty for the next visit
+  // dropdowns, switches, column pickers
+  for(const d of F.DROPDOWNS.filter(d=>d.frame===k))hs(ddOf(d.label),`dropdown:${k}:${d.label}`,box=>toggleList(doc,box,d.options,v=>{box.textContent=v}));
+  for(const w of F.SWITCHES.filter(w=>w.frame===k))hs(ddOf(w.label),`switch:${k}:${w.label}`,()=>act(w.go));
+  for(const p of F.PICKERS.filter(p=>p.frame===k))wirePicker(doc,p,cardOf(doc,p.card),hs)}
+function flash(doc){const r=doc.documentElement;r.classList.remove('hs-flash');void r.offsetWidth;r.classList.add('hs-flash');clearTimeout(r._f);r._f=setTimeout(()=>r.classList.remove('hs-flash'),450)}
+const ownText=e=>[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
+function cardOf(doc,title){return [...doc.querySelectorAll('.card')].filter(c=>[...c.querySelectorAll('*')].some(e=>ownText(e)===title))
+  .sort((a,b)=>a.textContent.length-b.textContent.length)[0]}
+const parsed={};
+function wirePicker(doc,p,card,hs){if(!card)return hs(null,`picker:${p.frame}:${p.card}`);
+  const box=card.querySelector('.dropdown-box');
+  hs(box,`picker:${p.frame}:${p.card}`,box=>toggleList(doc,box,Object.keys(p.pages),col=>{
+    const src=p.pages[col],pd=parsed[src]||(parsed[src]=new DOMParser().parseFromString(PAGES[src],'text/html'));
+    const nc=cardOf(pd,p.card);if(!nc)return;card.innerHTML=nc.innerHTML;
+    card.animate([{opacity:.35},{opacity:1}],{duration:250,easing:'ease-out'});
+    const nb=card.querySelector('.dropdown-box');if(nb)nb.textContent=col;wirePicker(doc,p,card,hs)}))}
+function closeLists(doc,keep){for(const l of doc.querySelectorAll('.pv-opts'))if(!keep||l._box!==keep)l.remove()}
+function toggleList(doc,box,options,pick){const w=box.parentElement,open=w.querySelector(':scope>.pv-opts');
+  if(open){open.animate([{opacity:1},{opacity:0,transform:'translateY(-4px)'}],{duration:180,easing:'ease-out'});setTimeout(()=>open.remove(),180);return}
+  if(getComputedStyle(w).position==='static')w.style.position='relative';
+  const val=box.textContent.trim(),l=doc.createElement('div');l.className='pv-opts';l._box=box;
+  l.style.cssText=`left:${box.offsetLeft}px;top:${box.offsetTop+box.offsetHeight+4}px;width:${box.offsetWidth}px`;
+  for(const o of options.map(o=>typeof o==='string'?{v:o}:o)){const r=doc.createElement('div');
+    r.className='pv-opt'+(o.note?' note':'')+(o.v===val?' sel':'')+(o.disabled?' dis':'');
+    r.innerHTML=esc(o.v)+(o.tag?`<em>${esc(o.tag)}</em>`:'')+(o.note?`<small>${esc(o.note)}</small>`:'');
+    r.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(o.disabled)return;l.remove();pick(o.v)});l.appendChild(r)}
+  w.appendChild(l);l.animate([{opacity:0,transform:'translateY(-4px)'},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'})}
+// typing: focus 0.4 s, one keystroke per 0.12 s, last one held 1.0 s, then done (Figma variant timings)
+async function typeRun(doc,el,steps){const my=el._run=(el._run||0)+1,alive=()=>el._run===my;
+  const ring=on=>{el.style.borderColor=on?'#bfbef5':'';el.style.boxShadow=on?'0 0 0 4px #bfbef5':''};
+  const p=el.parentElement;if(getComputedStyle(p).position==='static')p.style.position='relative';
+  let c=p.querySelector('.pv-caret');if(!c){c=doc.createElement('i');c.className='pv-caret';p.appendChild(c)}
+  const cs=getComputedStyle(el),cv=doc.createElement('canvas').getContext('2d');cv.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  const caret=()=>{c.style.display='';c.style.left=el.offsetLeft+parseFloat(cs.paddingLeft)+parseFloat(cs.borderLeftWidth)+cv.measureText(el.value).width+(el.value?1:0)+'px';
+    c.style.top=el.offsetTop+(el.offsetHeight-16)/2+'px'};
+  el.value='';ring(true);caret();await wait(400);
+  for(let i=0;i<steps.length;i++){if(!alive())return;el.value=steps[i];caret();await wait(i===steps.length-1?1000:120)}
+  if(alive()){ring(false);c.style.display='none'}}
+
+// ---------- chrome
+const sel=$('sel');
+for(const f of F.FRAMES)sel.add(new Option(f.name,f.k));
+sel.onchange=()=>go(sel.value,'fade');
+$('restart').onclick=()=>location.reload();
+addEventListener('keydown',e=>{if(e.key==='r'||e.key==='R')location.reload()});
+$('showPend').onclick=e=>{showPend=!showPend;e.target.setAttribute('aria-pressed',showPend);
+  for(const L of Object.values(layers)){const d=L.fr.contentDocument;if(d)d.documentElement.classList.toggle('show-pending',showPend)}};
+function pendPanel(){const P=PENDING,li=a=>a.length?'<ul>'+a.map(x=>`<li><code>${esc(x)}</code></li>`).join('')+'</ul>':'<p class=hint>None</p>';
+  $('pend').innerHTML=`<h3>Pages changed since the last Figma publish</h3>${li(P.pages)}<h3>Behaviours new or changed</h3>${li(P.items)}`+
+    (P.removed.length?`<h3>Behaviours removed</h3>${li(P.removed)}`:'')+(MISSING.length?`<h3>Hotspots not found on the page</h3>${li([...new Set(MISSING)])}`:'')+
+    '<h3>Publish</h3><p class=hint>Ask Claude to publish the pending list to Figma in one batch, then run <code>build_preview.py --mark-published</code>.</p>'}
+const nP=PENDING.pages.length+PENDING.items.length+PENDING.removed.length;
+$('pendBtn').textContent=`Pending for Figma (${nP})`;$('pendBtn').classList.toggle('has',nP>0);
+$('pendBtn').onclick=()=>{pendPanel();$('pend').hidden=!$('pend').hidden};
+addEventListener('resize',fit);fit();
+go(F.START).then(()=>F.FRAMES.forEach(f=>layer(f.k)));
+</script></body></html>

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Step 5a · What the model learned</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Balsamiq+Sans:wght@400;700&amp;display=swap">
+<style>
+:root{color-scheme:light}
+body{margin:0;background:#ffffff}
+a{color:#1f4fa3}a:hover{color:#163a7a}
+</style>
+</helmet>
+<div style="min-height: 920px; display: flex; flex-direction: column; background: #ffffff; color: #222222; font-family: 'Atkinson Hyperlegible', system-ui, sans-serif;">
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 12px 40px; border-bottom: 1.5px solid #c9c9c9;">
+<span style="width: 34px; height: 34px; border: 2px solid #333333; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px;">AAP</span>
+<b style="font-family: 'Balsamiq Sans', sans-serif; font-size: 18px;">Bayesian Method Optimization</b>
+<span style="color: #555555; font-size: 15px;">Project: [project name]</span>
+<span style="flex-grow: 1;"></span>
+<span style="padding: 3px 10px; border: 1.5px dashed #777777; border-radius: 999px; color: #555555; font-size: 13px;">example values</span>
+</header>
+<nav aria-label="Journey steps" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 40px; border-bottom: 1.5px solid #c9c9c9; background: #fafafa;">
+<span style="color: #555555; font-size: 13px; font-weight: 700; letter-spacing: 0.04em;">BEFORE THE MODEL</span>
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="6">
+<sc-if value="{{s.divider}}" hint-placeholder-val="{{false}}"><span style="margin-left: 6px; padding-left: 12px; border-left: 2px solid #c9c9c9; color: #555555; font-size: 13px; font-weight: 700; letter-spacing: 0.04em;">BAYESIAN LOOP</span></sc-if>
+<a href="{{s.href}}" style="{{s.style}}"><span style="{{s.badge}}">{{s.mark}}</span>{{s.label}}</a>
+</sc-for>
+</nav>
+<main style="flex-grow: 1; width: 100%; max-width: 1200px; margin: 0 auto; padding: 26px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px;">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px;">
+<div style="flex: 1 1 520px;">
+<h1 style="margin: 0; font-family: 'Balsamiq Sans', sans-serif; font-size: 30px;">What the model has learned</h1>
+<p style="margin: 6px 0 0; color: #555555; font-size: 16px;">A Bayesian model (Gaussian process) is fitted to all runs so far. It predicts every output everywhere in the search area, and says how sure it is.</p>
+</div>
+<span style="padding: 8px 14px; border: 1.5px solid #555555; border-radius: 999px; font-size: 15px;">Round 1 · learned from 5 runs</span>
+</div>
+<details style="padding: 10px 16px; border: 1.5px solid #1f4fa3; border-radius: 8px; background: #f1f5fc; font-size: 15px;">
+<summary style="cursor: pointer; font-weight: 700; color: #1f4fa3;">In simple words: what do we know so far?</summary>
+<ul style="margin: 8px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px;">
+<li>The tool draws a best-guess map for every setting you have not tried, like a weather map from a few stations: accurate near a station, a guess in between.</li>
+<li><b>Prediction</b> shows where good results probably are. <b>How sure</b> shows where it is only guessing.</li>
+<li><b>Which inputs matter most</b>: a long bar means that input changes the result a lot.</li>
+<li><b>Model check</b>: it hides each run and predicts it from the others. Close enough means it can be trusted to suggest runs.</li>
+<li>Nothing to enter here. Just look, then go to the suggested runs.</li>
+</ul>
+</details>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start;">
+<section aria-label="Prediction map" style="flex: 3 1 540px; min-width: 0; padding: 18px 20px; border: 1.5px solid #555555; border-radius: 8px; display: flex; flex-direction: column; gap: 10px;">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+<label style="display: flex; align-items: center; gap: 6px; font-size: 14px; color: #555555;">Output
+<select value="rs" style="min-height: 40px; padding: 0 8px; border: 1.5px solid #777777; border-radius: 6px; background: #ffffff; color: #222222; font: inherit;"><option value="rs">Critical-pair resolution</option><option value="rt">Run time</option><option value="tf">Tailing</option><option value="p">Back pressure</option></select>
+</label>
+<span style="flex-grow: 1;"></span>
+<div role="group" aria-label="Map view" style="display: flex;">
+<button type="button" onClick="{{showPred}}" aria-pressed="{{isPred}}" style="{{predStyle}}">Prediction</button>
+<button type="button" onClick="{{showSure}}" aria-pressed="{{isSure}}" style="{{sureStyle}}">How sure</button>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; color: #555555;">
+<span>Showing</span>
+<select value="ph" aria-label="Horizontal axis" style="min-height: 36px; padding: 0 6px; border: 1.5px solid #777777; border-radius: 6px; background: #ffffff; color: #222222; font: inherit;"><option value="ph">pH</option><option value="temp">Column temperature</option><option value="tg">Gradient time</option></select>
+<span>vs</span>
+<select value="temp" aria-label="Vertical axis" style="min-height: 36px; padding: 0 6px; border: 1.5px solid #777777; border-radius: 6px; background: #ffffff; color: #222222; font: inherit;"><option value="ph">pH</option><option value="temp">Column temperature</option><option value="tg">Gradient time</option></select>
+<span>· other inputs held at their middle value</span>
+</div>
+<div style="display: flex; gap: 8px;">
+<div style="display: flex; flex-direction: column; justify-content: space-between; font-size: 13px; color: #555555; padding: 0 0 22px;"><span>high</span><span>low</span></div>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 6px;">
+<div style="position: relative; border: 2px solid #333333; border-radius: 4px;">
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); height: 260px;">
+<sc-for list="{{cells}}" as="c" hint-placeholder-count="30">
+<div style="{{c.style}}"></div>
+</sc-for>
+</div>
+<sc-for list="{{marks}}" as="m" hint-placeholder-count="5">
+<span style="{{m.style}}"></span>
+</sc-for>
+</div>
+<div style="display: flex; justify-content: space-between; font-size: 13px; color: #555555;"><span>low</span><span>high</span></div>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: #555555;">
+<span>{{legend}}</span><span>● runs done</span>
+</div>
+</section>
+<div style="flex: 2 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 20px;">
+<section aria-label="Which inputs matter most" style="padding: 18px 20px; border: 1.5px solid #555555; border-radius: 8px; display: flex; flex-direction: column; gap: 12px;">
+<h2 style="margin: 0; font-family: 'Balsamiq Sans', sans-serif; font-size: 22px;">Which inputs matter most</h2>
+<sc-for list="{{importance}}" as="im" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 4px;">
+<div style="display: flex; justify-content: space-between; font-size: 15px;"><span>{{im.name}}</span><span style="color: #555555;">{{im.word}}</span></div>
+<div style="height: 14px; border: 1.5px solid #777777; border-radius: 999px; background: #f4f4f4; overflow: hidden;"><div style="{{im.bar}}"></div></div>
+</div>
+</sc-for>
+<p style="margin: 0; color: #555555; font-size: 14px;">for the output selected on the map</p>
+</section>
+<section aria-label="Model check" style="padding: 18px 20px; border: 1.5px solid #555555; border-radius: 8px; display: flex; flex-direction: column; gap: 8px;">
+<h2 style="margin: 0; font-family: 'Balsamiq Sans', sans-serif; font-size: 22px;">Model check</h2>
+<div style="font-size: 16px;"><b style="color: #1f4fa3;">✓ Good enough to suggest runs</b></div>
+<div style="color: #555555; font-size: 14px;">Hides each run in turn and predicts it from the others: within ±0.2 of what was measured.</div>
+</section>
+</div>
+</div>
+</main>
+<footer style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 40px; border-top: 1.5px solid #c9c9c9;">
+<a href="Step4.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1.5px solid #555555; border-radius: 6px; color: #222222; text-decoration: none;">← Back</a>
+<a href="Step5b.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 6px; background: #1f4fa3; color: #ffffff; font-weight: 700; text-decoration: none;">Next: Where to run next →</a>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":920}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { view: 'pred' };
+  }
+  renderVals() {
+    const CUR = 5;
+    const STEPS = [['Main.dc.html', 'Inputs & outputs'], ['Step2.dc.html', 'Safe limits'], ['Step3.dc.html', 'Starting runs'], ['Step4.dc.html', 'Results'], ['Step5.dc.html', 'Model & next run'], ['Step6.dc.html', 'Narrow & finish']];
+    const pill = 'display:flex;align-items:center;gap:8px;min-height:44px;box-sizing:border-box;padding:0 14px;border-radius:999px;text-decoration:none;font-size:15px;';
+    const dot = 'display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;font-size:13px;font-weight:700;';
+    const pred = this.state.view === 'pred';
+    const runs = [[3.1, 42], [3.5, 30], [3.8, 44], [4.0, 26], [4.4, 35]];
+    const cells = [];
+    for (let r = 0; r < 5; r++) {
+      for (let c = 0; c < 6; c++) {
+        const ph = 3.125 + c * 0.25, t = 43 - r * 4;
+        let fill;
+        if (pred) {
+          const v = 2.6 - Math.pow((ph - 3.95) / 0.6, 2) - Math.pow((t - 41) / 9, 2);
+          fill = v > 2.2 ? '#1f4fa3' : v > 1.8 ? '#6f8fcc' : v > 1.4 ? '#b9cbea' : '#eef2f9';
+        } else {
+          const d = Math.min.apply(null, runs.map(([a, b]) => Math.hypot((ph - a) / 1.5, (t - b) / 20)));
+          fill = d < 0.12 ? '#eef2f9' : d < 0.22 ? '#b9cbea' : d < 0.32 ? '#6f8fcc' : '#1f4fa3';
+        }
+        cells.push({ style: 'background:' + fill + ';border-right:1px solid #ffffff;border-bottom:1px solid #ffffff;' });
+      }
+    }
+    const seg = (on, left) => 'min-height:44px;padding:0 14px;font:inherit;font-size:15px;cursor:pointer;border:1.5px solid #1f4fa3;' +
+      (left ? 'border-radius:6px 0 0 6px;' : 'border-radius:0 6px 6px 0;border-left:none;') +
+      (on ? 'background:#1f4fa3;color:#ffffff;font-weight:700;' : 'background:#ffffff;color:#1f4fa3;');
+    return {
+      steps: STEPS.map(([href, label], i) => {
+        const n = i + 1, cur = n === CUR, done = n < CUR;
+        return {
+          href, label, divider: n === 5, mark: done ? '✓' : String(n),
+          style: pill + (cur ? 'background:#1f4fa3;color:#ffffff;border:2px solid #1f4fa3;font-weight:700;' : done ? 'background:#ffffff;color:#1f4fa3;border:2px solid #1f4fa3;' : 'background:#ffffff;color:#333333;border:2px dashed #8a8a8a;'),
+          badge: dot + (cur ? 'background:#ffffff;color:#1f4fa3;' : done ? 'background:#1f4fa3;color:#ffffff;' : 'background:#e6e6e6;color:#333333;')
+        };
+      }),
+      cells,
+      marks: runs.map(([ph, t]) => ({ style: 'position:absolute;left:' + ((ph - 3) / 1.5) * 100 + '%;top:' + ((45 - t) / 20) * 100 + '%;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;background:#222222;border:2px solid #ffffff;' })),
+      legend: pred ? 'darker = higher predicted value' : 'darker = less sure (far from any run)',
+      isPred: pred, isSure: !pred,
+      predStyle: seg(pred, true), sureStyle: seg(!pred, false),
+      showPred: () => this.setState({ view: 'pred' }),
+      showSure: () => this.setState({ view: 'sure' }),
+      importance: [['pH', 'strong', 85], ['Column temperature', 'medium', 55], ['Gradient time', 'weak', 25]].map(([name, word, pct]) => ({
+        name, word, bar: 'height:100%;width:' + pct + '%;background:#1f4fa3;'
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>
